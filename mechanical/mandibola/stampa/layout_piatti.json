@@ -1,0 +1,41 @@
+{
+ "testa": "Mandibola",
+ "file_piatti": true,
+ "piatti": [
+  {
+   "nome": "palpebre-sx_CoreY_assiX",
+   "pezzi": [
+    {
+     "pezzo": "JawMount_Culla",
+     "rot_z": 0,
+     "x": 3.0,
+     "y": 3.01
+    },
+    {
+     "pezzo": "JawMount_Testa",
+     "rot_z": 90,
+     "x": 186.01,
+     "y": 3.01
+    },
+    {
+     "pezzo": "Palpebre_L_PIP",
+     "rot_z": 195,
+     "x": 106.49,
+     "y": 77.01
+    },
+    {
+     "pezzo": "CoreY_PIP",
+     "rot_z": 180,
+     "x": 64.51,
+     "y": 5.96
+    },
+    {
+     "pezzo": "XAxisA_singolo",
+     "rot_z": 90,
+     "x": 4.51,
+     "y": 78.01
+    }
+   ]
+  }
+ ]
+}

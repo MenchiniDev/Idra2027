@@ -28,6 +28,10 @@ compresi): quelli esatti li dà Bambu Studio dopo *Slice*.
 **Ultime stampe** (19/11): [`Ultime_stampe/`](Ultime_stampe/) = 3 file con le palpebre che mancano (`Palpebre_R_PIP`,
 nel primo, da stampare subito) e tutto l'ultimo occhio singolo con le 2 metà della base (~21 h, ~0.6 kg).
 
+**Supporto mandibola + palpebre sinistre + occhio singolo** (23/11): [`../../mandibola/stampa/`](../../mandibola/stampa/) =
+1 file con `JawMount_Culla` + `JawMount_Testa` (supporto del servo della mandibola) + `Palpebre_L_PIP` + `CoreY_PIP` +
+`XAxisA_singolo` (~12 h 43 min, ~0.33 kg).
+
 ## Cartelle
 
 | Cartella | Contenuto |
