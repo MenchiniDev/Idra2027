@@ -1,0 +1,64 @@
+{
+ "testa": "Ganci_e_base",
+ "file_piatti": true,
+ "piatti": [
+  {
+   "nome": "1di2_4ganci",
+   "pezzi": [
+    {
+     "pezzo": "PivotOuter_L",
+     "rot_z": 15,
+     "x": 7.01,
+     "y": 7.01
+    },
+    {
+     "pezzo": "PivotOuter_R",
+     "rot_z": 195,
+     "x": 8.51,
+     "y": 90.01
+    },
+    {
+     "pezzo": "PivotCentral_x2",
+     "rot_z": 180,
+     "x": 112.98,
+     "y": 71.01
+    },
+    {
+     "pezzo": "PivotCentral_x2",
+     "rot_z": 105,
+     "x": 88.49,
+     "y": 6.99
+    }
+   ]
+  },
+  {
+   "nome": "2di2_base_completa",
+   "pezzi": [
+    {
+     "pezzo": "Base_L",
+     "rot_z": 0,
+     "x": 3.0,
+     "y": 3.0
+    },
+    {
+     "pezzo": "Base_R",
+     "rot_z": 195,
+     "x": 24.0,
+     "y": 114.0
+    },
+    {
+     "pezzo": "BaseKey_x2",
+     "rot_z": 90,
+     "x": 3.01,
+     "y": 115.0
+    },
+    {
+     "pezzo": "BaseKey_x2",
+     "rot_z": 90,
+     "x": 201.01,
+     "y": 3.0
+    }
+   ]
+  }
+ ]
+}

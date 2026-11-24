@@ -32,6 +32,10 @@ nel primo, da stampare subito) e tutto l'ultimo occhio singolo con le 2 metà de
 1 file con `JawMount_Culla` + `JawMount_Testa` (supporto del servo della mandibola) + `Palpebre_L_PIP` + `CoreY_PIP` +
 `XAxisA_singolo` (~12 h 43 min, ~0.33 kg).
 
+**Ganci + base completa** (24/11): [`Ganci_e_base/`](Ganci_e_base/) = 2 file: i 4 supporti a gancio che si
+incastrano nella base (2 `PivotCentral` cavi + `PivotOuter_L` e `PivotOuter_R` pieni, ~2 h 55 min) e la base intera
+`Base_L` + `Base_R` con le 2 chiavette (~6 h 40 min).
+
 ## Cartelle
 
 | Cartella | Contenuto |
@@ -42,6 +46,8 @@ nel primo, da stampare subito) e tutto l'ultimo occhio singolo con le 2 metà de
 | `Testa_2/` | testa 2 completa: `gia_stampati/` (basi) e `piatti/` (il resto) |
 | `Testa_3_occhio_singolo/` | **2 file `.3mf`, uno per piatto**: il resto della testa 3 (base già stampata), solo pezzi dell'occhio sinistro (+ `anteprime/`, `stl/`) |
 | `Testa_4_occhio_singolo/` | **2 file `.3mf`, uno per piatto**: il resto della testa 4, uguale alla 3 |
+| `Ultime_stampe/` | 3 file: palpebre `R` mancanti + l'ultimo occhio singolo con le basi |
+| `Ganci_e_base/` | 2 file: i 4 supporti a gancio (2 cavi + 2 pieni) e la base completa con le chiavette |
 
 Ogni cartella `Piatto_<X>` ha il progetto Bambu Studio (`.3mf`), gli STL già posizionati e `piatto.png` con la
 disposizione; ogni cartella di piatti ha `layout_piatti.json` (pezzo, rotazione e posizione su ogni piatto) e un
