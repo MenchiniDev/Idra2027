@@ -1,0 +1,5 @@
+﻿// Taratura guidata del 2026-11-28 16:58 - da incollare in config.h
+const AxisCal CAL_Y     = { 40.0f, 80.0f, 120.0f };
+const AxisCal CAL_X     = { 10.0f, 45.0f, 80.0f };
+const LidCal  CAL_LID_L = { 90.0f, 170.0f };
+const LidCal  CAL_LID_R = { 10.0f, 80.0f };

@@ -41,9 +41,9 @@ const float   US_0 = 544.0f, US_180 = 2400.0f;                    // gradi -> mi
 // ---------------------------------------------------------------------
 //  Taratura (gradi del servo) = corsa massima usata. Provata sulla D85
 //  montata (25/10/2026, con EyeD85_zero):
-//    X : gradi bassi = occhi verso la sinistra di chi guarda; verso destra
-//        si muove fino a 142 ma li' ronza contro il fermo (sequenza 't' di
-//        EyeD85_zero), quindi 139; verso sinistra 54 (36 dal centro);
+//    X : gradi bassi = occhi verso la sinistra di chi guarda; ritarato il
+//        24/11/2026 sulla testa con ESP32 (EyeD85_taratura): corsa libera
+//        20..110, centro a meta' (65);
 //    Y : 50 = sguardo in basso, libero; in alto a 130 tocca la base, a 124
 //        e' libero da fermo ma nel movimento batte ancora, anche a 119
 //        (il servo sfora con i pezzi pesanti): 53..109;
@@ -52,12 +52,15 @@ const float   US_0 = 544.0f, US_180 = 2400.0f;                    // gradi -> mi
 //  Restare DENTRO la corsa libera: un SG90 contro un fermo va in stallo,
 //  assorbe ~0.7 A e scalda.
 // ---------------------------------------------------------------------
+//  28/11/2026: ritarata con taratura_guidata.ps1 (servo nuovi); i valori di X
+//  e Y erano stati scritti scambiati (cavi X/Y invertiti) e sono stati rimessi
+//  al loro posto: X sul canale 4, Y sul canale 6.
 struct AxisCal { float neg, mid, pos; };   // gradi a -1, 0, +1
 struct LidCal  { float closed, open; };     // gradi a 0 e 1
-const AxisCal CAL_X     = { 54.0f, 90.0f, 139.0f };
-const AxisCal CAL_Y     = { 53.0f, 90.0f, 109.0f };
+const AxisCal CAL_X     = { 40.0f, 80.0f, 120.0f };
+const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };
 const LidCal  CAL_LID_L = { 90.0f, 170.0f };
-const LidCal  CAL_LID_R = { 90.0f, 10.0f };
+const LidCal  CAL_LID_R = { 80.0f, 10.0f };
 
 // ---------------------------------------------------------------------
 //  Range del movimento (frazione della corsa tarata, 0..1): movimento
@@ -95,6 +98,10 @@ const float    BLINK_AFTER_BIG   = 0.35f; // prob. di sbattere dopo un grande sp
 const float    WINK_PROB         = 0.08f; // prob. che un battito sia un occhiolino
 const uint16_t WINK_HOLD_MS      = 450;
 const float    MICRO_AMP         = 0.05f; // micro-movimenti durante la fissazione (0 = off)
+// Umore: -1 = cambia a caso ogni MOOD_MIN_MS..MOOD_MAX_MS tra tutti quelli
+// della tabella MOODS nel .ino; oppure fisso, per dare a ogni testa il suo:
+//   0 = calmo, 1 = curioso, 2 = agitato, 3 = assonnato
+const int8_t   FIXED_MOOD        = 1;
 const uint32_t MOOD_MIN_MS       = 60000UL;   // l'umore cambia ogni 1-4 minuti
 const uint32_t MOOD_MAX_MS       = 240000UL;
 

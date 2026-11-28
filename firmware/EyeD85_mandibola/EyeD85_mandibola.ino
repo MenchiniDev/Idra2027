@@ -161,7 +161,7 @@ static float jawDeg(float v) {
 // ----------------------------------------------------------- stato
 Out outX, outY, outLidL, outLidR, outJaw;
 Mode mode = MODE_RANDOM;
-uint8_t mood = 1;
+uint8_t mood = FIXED_MOOD >= 0 ? FIXED_MOOD : 1;
 Move gazeX, gazeY, lid;
 float fixX = 0, fixY = 0, microX = 0, microY = 0, lidLevel = LID_OPEN_REST;
 float holdX = 0, holdY = 0;                // sguardo nella posa ferma (MODE_HOLD)
@@ -202,6 +202,7 @@ void pickMood(uint32_t now) {
     if (r < MOODS[i].weight) { mood = i; break; }
     r -= MOODS[i].weight;
   }
+  if (FIXED_MOOD >= 0 && FIXED_MOOD < N_MOODS) mood = FIXED_MOOD;   // umore fisso (config.h)
   nextMoodAt = now + random(MOOD_MIN_MS, MOOD_MAX_MS);
   Serial.print(F("umore: ")); Serial.println(MOODS[mood].name);
 }
