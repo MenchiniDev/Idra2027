@@ -55,12 +55,24 @@ const float   US_0 = 544.0f, US_180 = 2400.0f;                    // gradi -> mi
 //  28/11/2026: ritarata con taratura_guidata.ps1 (servo nuovi); i valori di X
 //  e Y erano stati scritti scambiati (cavi X/Y invertiti) e sono stati rimessi
 //  al loro posto: X sul canale 4, Y sul canale 6.
+//  29/11/2026: TESTA sceglie la taratura della testa su cui si carica.
+//    1 = testa 1: X e palpebre come prima (54-90-139, sx 90->170, dx 90->10),
+//        Y presa dalla testa 2 (prima 53-90-109: lo sguardo era troppo in basso)
+//    2 = testa 2: taratura del 28/11/2026
+#define TESTA 1
 struct AxisCal { float neg, mid, pos; };   // gradi a -1, 0, +1
 struct LidCal  { float closed, open; };     // gradi a 0 e 1
+#if TESTA == 1
+const AxisCal CAL_X     = { 54.0f, 90.0f, 139.0f };
+const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };
+const LidCal  CAL_LID_L = { 90.0f, 170.0f };
+const LidCal  CAL_LID_R = { 90.0f, 10.0f };
+#else
 const AxisCal CAL_X     = { 40.0f, 80.0f, 120.0f };
 const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };
 const LidCal  CAL_LID_L = { 90.0f, 170.0f };
 const LidCal  CAL_LID_R = { 80.0f, 10.0f };
+#endif
 
 // ---------------------------------------------------------------------
 //  Range del movimento (frazione della corsa tarata, 0..1): movimento
@@ -70,6 +82,23 @@ const LidCal  CAL_LID_R = { 80.0f, 10.0f };
 const float RANGE_X = 1.00f;
 const float RANGE_Y = 1.00f;
 const float EXTREME_PROB = 0.40f;    // prob. di guardare verso un bordo o un angolo
+
+// ---------------------------------------------------------------------
+//  Angoli tagliati (29/11/2026): con X e Y entrambi verso un estremo (i 4
+//  angoli: su/giu' + sinistra/destra) il tirante delle palpebre arretra e
+//  sbatte contro il tirante nero dell'asse X (conta soprattutto X).
+//  Limite a diagonale: |X| + |Y| <= CORNER_SUM; se lo sguardo va oltre,
+//  X e Y vengono ridotti INSIEME (in proporzione) fino alla diagonale.
+//    1.00 = rombo (agli estremi solo un asse alla volta), 2.00 = nessun taglio;
+//    con 1.25: X tutta a lato -> |Y| max 0.25, Y tutta su/giu' -> |X| max 0.25,
+//    a 45 gradi entrambi 0.625. Se picchia ancora: abbassare (1.15).
+//  Le palpebre si aprono al massimo fino a CORNER_LID_MAX vicino alla diagonale.
+//  CORNER_CUT = false spegne tutto.
+// ---------------------------------------------------------------------
+const bool  CORNER_CUT     = true;
+const float CORNER_SUM     = 1.25f;  // |X| + |Y| massima negli angoli in ALTO
+const float CORNER_SUM_DOWN = 1.10f; // |X| + |Y| massima negli angoli in BASSO (pupilla giu': picchia di piu')
+const float CORNER_LID_MAX = 0.80f;  // apertura massima palpebre sulla diagonale
 
 // Palpebre a riposo e come seguono lo sguardo su/giu'
 const float LID_OPEN_REST = 0.95f;   // apertura normale (occhi sgranati)

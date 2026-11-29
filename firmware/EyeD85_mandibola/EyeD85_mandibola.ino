@@ -291,7 +291,28 @@ void pickGaze(uint32_t now) {
   if (dist > 0.6f && !glance && !roaring && chance(BLINK_AFTER_BIG)) startBlink(now, true, LID_BOTH);
 }
 
+// Angoli tagliati (config.h, CORNER_*): |X| + |Y| <= CORNER_SUM, riducendo X e Y insieme
+static void cornerClip(float &x, float &y) {
+  x = clampf(x, -1.0f, 1.0f);
+  y = clampf(y, -1.0f, 1.0f);
+  if (!CORNER_CUT) return;
+  float lim = y < 0 ? CORNER_SUM_DOWN : CORNER_SUM;
+  float s = fabsf(x) + fabsf(y);
+  if (s > lim) { float k = lim / s; x *= k; y *= k; }
+}
+// quanto lo sguardo e' vicino alla diagonale: 0 sugli assi (|X|+|Y| <= 1), 1 sulla diagonale
+static float cornerT(float x, float y) {
+  float lim = y < 0 ? CORNER_SUM_DOWN : CORNER_SUM;
+  if (!CORNER_CUT || lim <= 1.0f) return 0.0f;
+  return clampf((fabsf(x) + fabsf(y) - 1.0f) / (lim - 1.0f), 0.0f, 1.0f);
+}
+
 void writeServos(float x, float y, float lidL, float lidR) {
+  cornerClip(x, y);
+  // palpebre: nell'angolo non si aprono del tutto (il loro tirante arretra verso quello di X)
+  float lidMax = 1.0f - (1.0f - CORNER_LID_MAX) * cornerT(x, y);
+  lidL = fminf(lidL, lidMax);
+  lidR = fminf(lidR, lidMax);
   outX.write(axisDeg(CAL_X, x));
   outY.write(axisDeg(CAL_Y, y));
   outLidL.write(lidDeg(CAL_LID_L, lidL));
@@ -496,8 +517,10 @@ void handleSerial(uint32_t now) {
                                           "a sinistra", "al centro", "a destra",
                                           "in alto a sinistra", "in alto", "in alto a destra" };
       Serial.print(F("FERMO ")); Serial.print(POSE[k]);
-      Serial.print(F(" (di chi guarda): X=")); Serial.print(axisDeg(CAL_X, holdX), 1);
-      Serial.print(F(" Y=")); Serial.print(axisDeg(CAL_Y, holdY), 1);
+      float px = holdX, py = holdY;
+      cornerClip(px, py);
+      Serial.print(F(" (di chi guarda): X=")); Serial.print(axisDeg(CAL_X, px), 1);
+      Serial.print(F(" Y=")); Serial.print(axisDeg(CAL_Y, py), 1);
       Serial.println(F(" gradi, palpebre aperte; 'r' per ripartire"));
     } else if (c == 'r') {
       mode = MODE_RANDOM;

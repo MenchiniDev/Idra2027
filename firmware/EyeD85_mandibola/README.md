@@ -55,6 +55,11 @@ Quelli di `EyeD85_random` (`c`, `1`–`9`, `r`, `b`, `w`, `s`) più:
 - `m45` — **taratura**: mandibola ferma a 45 gradi (decimali ammessi), occhi al centro; `r` per ripartire.
 
 ## Regolazioni (`config.h`)
+- `TESTA` — 1 o 2: sceglie la taratura `CAL_*` della testa su cui si carica (la Y è la stessa, 10‑45‑80);
+- `CORNER_SUM` / `CORNER_SUM_DOWN` — angoli tagliati: negli angoli in alto/in basso |X| + |Y| non supera
+  questo valore (X e Y ridotti insieme), altrimenti il tirante delle palpebre sbatte contro quello nero
+  dell'asse X; provati sulla testa 1: 1.25 in alto, 1.10 in basso. `CORNER_LID_MAX` = apertura massima
+  delle palpebre vicino agli angoli, `CORNER_CUT = false` spegne tutto;
 - `CAL_JAW`, `JAW_DEG_SPAN` — taratura e versione del servo;
 - `JAW_EVENT_MIN_MS` / `JAW_EVENT_MAX_MS` — quanto spesso si muove;
 - `JAW_FULL_MS` — aumentarlo (es. 300) se nei morsi la mandibola non arriva in fondo (pezzi pesanti);
