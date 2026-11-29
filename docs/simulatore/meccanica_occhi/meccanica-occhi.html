@@ -1,0 +1,462 @@
+<title>Meccanica occhi D85</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: officina — a sinistra l'assieme 3D che gira col firmware, a destra comandi, angoli dei pezzi e registro. */
+:root {
+  --bg: #eef0ec; --panel: #f9faf7; --ink: #1d2320; --muted: #5d6762; --line: #cfd5cf;
+  --accent: #0b7a63; --accent2: #b4521f; --stage: #dfe3dd; --danger: #c62828;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141917; --panel: #1c2320; --ink: #e4e9e5; --muted: #98a59e; --line: #303a35;
+  --accent: #3cc4a2; --accent2: #f08a4b; --stage: #222a26; --danger: #ff6b6b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141917; --panel: #1c2320; --ink: #e4e9e5; --muted: #98a59e; --line: #303a35;
+  --accent: #3cc4a2; --accent2: #f08a4b; --stage: #222a26; --danger: #ff6b6b; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 14px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--muted); font-size: 14px; }
+.main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 14px; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.card h2 { font-family: var(--font-mono); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); margin: 0 0 10px; display: flex; justify-content: space-between; gap: 8px; }
+.stage { position: relative; aspect-ratio: 4 / 3; max-width: 100%; background: var(--stage); border-radius: 6px; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#loading[hidden] { display: none; }
+#loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+#tag { position: absolute; left: 12px; bottom: 10px; font: 500 12px var(--font-mono); color: var(--accent2); letter-spacing: .06em; }
+.views { position: absolute; right: 10px; top: 10px; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row + .row { margin-top: 8px; }
+.lbl { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); min-width: 64px; }
+button, select { font: 500 13px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.views button { background: var(--panel); padding: 4px 8px; font-size: 12px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+button kbd { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-left: 4px; }
+input[type=range] { width: 110px; accent-color: var(--accent); }
+.val { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+label.chk { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.keypad { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; }
+.keypad button { padding: 5px 0; font-family: var(--font-mono); }
+table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+td:last-child { text-align: right; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
+#log { font-family: var(--font-mono); font-size: 12px; line-height: 1.65; margin: 0; padding: 0; list-style: none; max-height: 170px; overflow: auto; }
+#log li { display: flex; gap: 10px; }
+#log time { color: var(--muted); min-width: 58px; }
+#log .ev-mostro { color: var(--accent2); }
+.cols { list-style: none; margin: 0; padding: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; }
+.cols li { color: var(--danger); }
+.cols li.none { color: var(--muted); }
+.hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 8px 0 0; }
+.note { color: var(--muted); font-size: 13px; line-height: 1.55; max-width: 75ch; margin: 14px 0 0; }
+.note b { color: var(--ink); font-weight: 500; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Meccanica occhi D85</h1>
+    <span class="sub" id="subtitle">Assieme dei pezzi stampati, mosso dal firmware EyeD85_mostro</span>
+  </header>
+  <div class="main">
+    <div class="card">
+      <h2><span>Assieme 3D · trascina per girare, rotella per zoom</span><span id="clock">0.0 s</span></h2>
+      <div class="stage" id="stage">
+        <div id="loading">Carico i 31 pezzi…</div>
+        <div class="views">
+          <button type="button" data-view="front">Davanti</button>
+          <button type="button" data-view="side">Lato</button>
+          <button type="button" data-view="back">Dietro</button>
+          <button type="button" data-view="top">Alto</button>
+          <button type="button" data-view="iso">3/4</button>
+        </div>
+        <div id="tag"></div>
+      </div>
+      <p class="note"><b>Come leggerla.</b> I pezzi sono quelli generati da <code>generate_eyemech.py</code>, già montati. I servo seguono
+      i gradi che calcola il firmware, con la velocità massima impostata a destra. Palpebre: la cinematica dei tiranti A e B è quella dello script,
+      esatta. Assi X e Y: li ho modellati come parallelogrammi (X: bracci da 40 mm; Y: squadretta e <code>PivotLarge</code> quasi paralleli, bracci
+      di circa 45 mm), quindi bulbi e <code>CoreY</code> girano dello stesso angolo del servo; giochi, flessioni e peso non ci sono.
+      Sinistra e destra sono quelle di chi guarda la maschera.</p>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2><span>Firmware</span><span id="mood">curioso</span></h2>
+        <div class="row"><span class="lbl">Sketch</span>
+          <select id="sketch"><option value="mostro">EyeD85_mostro</option><option value="mandibola">EyeD85_mandibola</option></select>
+          <select id="testa" aria-label="Testa"><option value="1">Testa 1</option><option value="2">Testa 2</option></select>
+        </div>
+        <div class="row"><span class="lbl">Tempo</span>
+          <select id="speed"><option value="0.1">× 0.1</option><option value="0.25">× 0.25</option><option value="0.5">× 0.5</option><option value="1" selected>× 1</option></select>
+          <button id="pause" type="button">Pausa<kbd>spazio</kbd></button>
+        </div>
+        <div class="row"><span class="lbl">Servo</span>
+          <input type="range" id="servoSpeed" min="120" max="900" step="10" value="420" aria-label="Velocità massima dei servo degli occhi">
+          <span class="val" id="servoSpeedVal">420 °/s</span>
+        </div>
+        <div class="row"><label class="chk"><input type="checkbox" id="corner" checked> angoli tagliati</label></div>
+        <div class="row" style="margin-top:12px">
+          <button type="button" data-cmd="t" class="mostro-only">Tremito<kbd>t</kbd></button>
+          <button type="button" data-cmd="k" class="mostro-only">Scatti<kbd>k</kbd></button>
+          <button type="button" data-cmd="b">Battito<kbd>b</kbd></button>
+          <button type="button" data-cmd="r">Riparti<kbd>r</kbd></button>
+        </div>
+        <div class="row"><span class="lbl">Pose 1–9</span><div class="keypad" id="keypad"></div></div>
+      </div>
+
+      <div class="card">
+        <h2><span>Cosa mostrare</span></h2>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="showBase" checked> base e supporti</label>
+          <label class="chk"><input type="checkbox" id="showLids" checked> palpebre</label>
+          <label class="chk"><input type="checkbox" id="showEyes" checked> bulbi</label>
+          <label class="chk"><input type="checkbox" id="xray"> raggi X</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>Angoli adesso</span><span>servo → pezzo</span></h2>
+        <table>
+          <tr><td><span class="sw" style="background:#2e9e5b"></span>Y: servo, CoreY e bulbi</td><td id="aY">–</td></tr>
+          <tr><td><span class="sw" style="background:#2b2b2b"></span>X: servo, bulbi</td><td id="aX">–</td></tr>
+          <tr><td><span class="sw" style="background:#f2efe6"></span>palpebre sx: superiore / inferiore</td><td id="aL">–</td></tr>
+          <tr><td><span class="sw" style="background:#f2efe6"></span>palpebre dx: superiore / inferiore</td><td id="aR">–</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2><span>Collisioni</span><span id="colCount">–</span></h2>
+        <ul id="colList" class="cols"><li class="none">Preparo il controllo…</li></ul>
+        <p class="hint">I pezzi che entrano uno nell'altro per almeno 0,8 mm diventano rossi, con la profondità. Non conta i giunti
+        (pezzi stampati insieme, perni nei supporti, linguette nei bulbi) e i contatti che ci sono già da montati.</p>
+      </div>
+
+      <div class="card">
+        <h2><span>Registro</span></h2>
+        <ul id="log"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://unpkg.com/three-mesh-bvh@0.5.23/build/index.umd.cjs"></script>
+<script>
+// log() usata dalla logica del firmware (firmware.js)
+const logEl = document.getElementById("log");
+function log(text, mostro) {
+  const li = document.createElement("li");
+  const t = document.createElement("time"); t.textContent = (typeof S !== "undefined" && S ? S.now / 1000 : 0).toFixed(2) + " s";
+  const s = document.createElement("span"); s.textContent = text; if (mostro) s.className = "ev-mostro";
+  li.append(t, s); logEl.prepend(li);
+  while (logEl.children.length > 40) logEl.lastChild.remove();
+}
+</script>
+<script src="firmware.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const DEG = Math.PI / 180;
+
+// ---------------- firmware: comandi e configurazione ----------------
+const POSE = ["in basso a sinistra", "in basso", "in basso a destra", "a sinistra", "al centro", "a destra", "in alto a sinistra", "in alto", "in alto a destra"];
+function command(c) {
+  const now = S.now;
+  if (c >= "1" && c <= "9") {
+    const k = c.charCodeAt(0) - 49; S.holdX = (k % 3) - 1; S.holdY = Math.floor(k / 3) - 1; S.mode = "hold"; S.holdJaw = jawDeg(C.JAW_REST);
+    const [px, py] = cornerClip(S.holdX, S.holdY);
+    log(`FERMO ${POSE[k]}: X=${axisDeg(cal.X, px).toFixed(1)} Y=${axisDeg(cal.Y, py).toFixed(1)} gradi`);
+  } else if (c === "r") {
+    S.mode = "random"; S.nextGazeAt = now; S.tremN = S.scattiN = 0; S.tremX = 0; if (C.MOSTRO) scheduleTremor(now); log("movimento casuale");
+  } else if (c === "b") startBlink(now, false, 3);
+  else if ((c === "t" || c === "k") && C.MOSTRO) {
+    if (S.mode !== "random") log("prima 'r' (movimento casuale)");
+    else if (S.tremN || S.scattiN) log("gia' in corso, riprovare tra poco");
+    else if (c === "t") startTremor(now); else startScatti(now);
+  }
+}
+function configure() {
+  const sk = $("sketch").value, te = $("testa").value;
+  C = { ...BASE, ...SKETCH[sk] }; cal = CAL[te];
+  document.querySelectorAll(".mostro-only").forEach(b => b.hidden = !C.MOSTRO);
+  $("subtitle").textContent = `Assieme dei pezzi stampati, mosso dal firmware EyeD85_${sk} (testa ${te})`;
+  logEl.innerHTML = ""; resetState(); log(`EyeD85_${sk}  testa ${te}  umore=${MOODS[S.mood].name}`);
+  $("mood").textContent = MOODS[S.mood].name;
+}
+configure();
+
+// ---------------- scena ----------------
+const stage = $("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 4 / 3, 5, 5000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.target.set(0, 30, 120);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445048, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(300, 500, 600); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-400, 200, -300); scene.add(fill);
+const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);   // assieme: z in alto, occhi verso -y
+const VIEWS = { front: [0, 50, 640], side: [580, 110, 140], back: [0, 220, -380], top: [0, 620, 130], iso: [380, 280, 500] };
+function setView(v) { const p = VIEWS[v]; camera.position.set(p[0], p[1], p[2]); controls.target.set(0, 30, 120); controls.update(); }
+setView("iso");
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+function themeBg() { scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--stage").trim() || "#dfe3dd"); }
+themeBg();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeBg);
+new MutationObserver(themeBg).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// colori come i pezzi stampati
+const COL = { base: 0xe8c838, piv: 0x2e9e5b, eye: 0xf2efe6, lid: 0xf2efe6, link: 0x2b2b2b, horn: 0x2b2b2b,
+  servo: 0x2f62d6, coreY: 0x2e9e5b, xA: 0xf08a8a, xB: 0x2b2b2b };
+const GROUP = name =>
+  name === "base" ? ["base", "static"] :
+  /piv/.test(name) ? ["piv", "static"] :
+  /^eye_/.test(name) ? ["eye", "eye"] :
+  /^servo/.test(name) ? ["servo", "static"] :
+  /^lid/.test(name) ? ["lid", "lid"] :
+  /^link/.test(name) ? ["link", "mech"] :
+  /^hornA/.test(name) ? ["horn", "mech"] :
+  /^CoreY/.test(name) ? ["coreY", "mech"] :
+  /^XAxisA/.test(name) ? ["xA", "mech"] : ["xB", "mech"];
+
+const meshes = {}; let meta = null; let ready = false;
+async function load() {
+  const [info, bin] = await Promise.all([fetch("parti.json").then(r => r.json()), fetch("parti.txt").then(r => r.text()).then(b64 => {
+    const s = atob(b64.trim()), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; })]);
+  meta = info.meta;
+  const lo = info.lo, sc = info.scale;
+  for (const p of info.parts) {
+    const q = new Uint16Array(bin, p.vOff, p.vCount * 3), pos = new Float32Array(p.vCount * 3);
+    for (let i = 0; i < pos.length; i++) pos[i] = lo[i % 3] + q[i] * sc[i % 3];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, p.iOff, p.iCount), 1));
+    g.computeVertexNormals();
+    const [c, kind] = GROUP(p.name);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: COL[c], roughness: 0.75, metalness: 0.0, flatShading: true }));
+    m.matrixAutoUpdate = false; m.userData.kind = kind; m.userData.color = c;
+    root.add(m); meshes[p.name] = m;
+  }
+  // pupille rosse sui bulbi (davanti al centro di rotazione)
+  for (const [n, x] of [["eye_1", 100], ["eye_2", -100]]) {
+    const pup = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 2, 32), new THREE.MeshStandardMaterial({ color: 0xb31d1d, roughness: 0.5 }));
+    pup.geometry.translate(x, meta.E[0] - 38.6, meta.E[1]);
+    pup.geometry.rotateX(0);
+    pup.matrixAutoUpdate = false; pup.userData.kind = "eye"; root.add(pup); meshes[n + "_pupil"] = pup;
+    // il cilindro va orientato lungo y: lo ricostruisco con la rotazione giusta
+    const g = new THREE.CylinderGeometry(9, 9, 2, 32); g.translate(0, 0, 0);
+    const mtx = new THREE.Matrix4().makeTranslation(x, meta.E[0] - 38.6, meta.E[1]);
+    g.applyMatrix4(mtx); pup.geometry.dispose(); pup.geometry = g;
+  }
+  $("loading").hidden = true; ready = true; applyVisibility();
+  setupCollisions();
+}
+
+// ---------------- collisioni ----------------
+// Triangolo contro triangolo con un BVH per pezzo (three-mesh-bvh). Le coppie che si toccano gia' nell'assieme
+// come generato (giunti, perni, linguette nelle tasche dei bulbi) sono contatti voluti e non contano.
+const NICE = n => n
+  .replace("CoreY_PIP:EyeCorePivotHolder", "telaio CoreY").replace("CoreY_PIP:PivotLarge", "tirante Y (PivotLarge)")
+  .replace("CoreY_PIP:VerticalHorn", "squadretta Y").replace("XAxisB_PIP:CentralServoHorn", "squadretta X")
+  .replace("XAxisB_PIP:LateralFrame", "tirante X nero (LateralFrame)").replace("XAxisB_PIP:EyeAdaptor_2", "adattatore X sup. sx")
+  .replace("XAxisB_PIP:EyeAdaptor", "adattatore X sup. dx").replace("XAxisA_PIP:EyeAdaptor_R", "adattatore X inf. dx")
+  .replace("XAxisA_PIP:EyeAdaptor_L", "adattatore X inf. sx").replace("XAxisA_PIP:EyeCorePivotHolder", "telaio X (XAxisA)")
+  .replace(/^linkA_(.)/, "tirante palpebre A $1").replace(/^linkB_(.)/, "tirante palpebre B $1")
+  .replace(/^hornA_(.)/, "squadretta palpebre $1").replace(/^lidTop_(.)/, "palpebra sup. $1").replace(/^lidBot_(.)/, "palpebra inf. $1")
+  .replace(/^servo_(.)/, "servo $1").replace("eye_1", "bulbo dx").replace("eye_2", "bulbo sx")
+  .replace(/ R$/, " dx").replace(/ L$/, " sx").replace("cpiv_1", "supporto centrale dx").replace("cpiv_2", "supporto centrale sx")
+  .replace("opiv_R", "supporto esterno dx").replace("opiv_L", "supporto esterno sx");
+let pairs = [], colOn = new Map(), colReady = false;
+const rel = new THREE.Matrix4(), boxA = new THREE.Box3(), boxB = new THREE.Box3();
+function touching(a, b) {
+  boxA.copy(a.geometry.boundingBox).applyMatrix4(a.matrix);
+  boxB.copy(b.geometry.boundingBox).applyMatrix4(b.matrix);
+  if (!boxA.intersectsBox(boxB)) return false;
+  rel.copy(a.matrix).invert().multiply(b.matrix);
+  return a.geometry.boundsTree.intersectsGeometry(b.geometry, rel);
+}
+// pezzi stampati insieme (print-in-place) o accoppiati da un giunto: tra loro non si controlla
+const JOINT_GROUP = n =>
+  /^(lidTop|lidBot|linkA|linkB|hornA)_R$/.test(n) ? "palpebre R" : /^(lidTop|lidBot|linkA|linkB|hornA)_L$/.test(n) ? "palpebre L" :
+  /^CoreY|^servo_Y$/.test(n) ? "Y" : /^XAxis|^servo_X$/.test(n) ? "X" : n;
+const JOINTS = [["Y", "cpiv_1"], ["Y", "cpiv_2"], ["X", "eye_1"], ["X", "eye_2"], ["X", "Y"], ["palpebre R", "opiv_R"],
+  ["palpebre R", "cpiv_1"], ["palpebre L", "opiv_L"], ["palpebre L", "cpiv_2"], ["palpebre R", "servo_R"], ["palpebre L", "servo_L"]];
+const isJoint = (x, y) => { const a = JOINT_GROUP(x), b = JOINT_GROUP(y);
+  return a === b || JOINTS.some(([p, q]) => (a === p && b === q) || (a === q && b === p)); };
+const MIN_DEPTH = 0.8;   // mm: sotto e' solo lo sfioramento delle faccette nei giunti
+const vtx = new THREE.Vector3(), dir = new THREE.Vector3(0.5773, 0.5774, 0.5773), ray = new THREE.Ray(), hitT = {}, inv = new THREE.Matrix4();
+function depth(a, b) {   // quanto i vertici di a entrano dentro b (mm), su un campione di vertici
+  inv.copy(b.matrix).invert().multiply(a.matrix);
+  const pos = a.geometry.attributes.position, bb = b.geometry.boundingBox, bvh = b.geometry.boundsTree;
+  const stride = Math.max(1, Math.floor(pos.count / 1500)); let best = 0;
+  for (let i = 0; i < pos.count; i += stride) {
+    vtx.fromBufferAttribute(pos, i).applyMatrix4(inv);
+    if (!bb.containsPoint(vtx)) continue;
+    ray.set(vtx, dir);
+    const hits = bvh.raycast(ray, THREE.DoubleSide);
+    if (hits.length % 2 === 0) continue;               // fuori da b
+    const d = bvh.closestPointToPoint(vtx, hitT).distance;
+    if (d > best) best = d;
+  }
+  return best;
+}
+function setupCollisions() {
+  if (!window.MeshBVHLib) { $("colList").innerHTML = '<li class="none">Libreria delle collisioni non caricata.</li>'; return; }
+  const names = Object.keys(meshes).filter(n => !/_pupil$/.test(n));
+  for (const n of names) { const g = meshes[n].geometry; g.computeBoundingBox(); g.boundsTree = new MeshBVHLib.MeshBVH(g); }
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const a = meshes[names[i]], b = meshes[names[j]];
+    if (a.userData.kind === "static" && b.userData.kind === "static") continue;
+    if (isJoint(names[i], names[j])) continue;
+    if (touching(a, b)) continue;                     // contatto gia' presente da montati: fa parte del montaggio
+    pairs.push([names[i], names[j]]);
+  }
+  colReady = true;
+}
+function checkCollisions() {
+  const now = new Map(), hit = new Set();
+  for (const [x, y] of pairs) {
+    const a = meshes[x], b = meshes[y];
+    if (!a.visible || !b.visible || !touching(a, b)) continue;
+    const d = Math.max(depth(a, b), depth(b, a));
+    if (d >= MIN_DEPTH) { now.set(x + "|" + y, d); hit.add(x); hit.add(y); }
+  }
+  for (const [k, d] of now) if (!colOn.has(k)) { const [x, y] = k.split("|"); log(`COLLISIONE: ${NICE(x)} contro ${NICE(y)} (${d.toFixed(1)} mm)`, true); }
+  colOn = now;
+  for (const [n, m] of Object.entries(meshes)) {
+    if (/_pupil$/.test(n)) continue;
+    const on = hit.has(n);
+    m.material.emissive.setHex(on ? 0xff0000 : 0x000000);
+    m.material.color.setHex(on ? 0xff2a2a : COL[m.userData.color]);
+  }
+  $("colCount").textContent = now.size ? `${now.size} in corso` : "nessuna";
+  $("colList").innerHTML = now.size
+    ? [...now].map(([k, d]) => { const [x, y] = k.split("|"); return `<li>${NICE(x)} ↔ ${NICE(y)}: ${d.toFixed(1)} mm</li>`; }).join("")
+    : '<li class="none">Nessun pezzo si compenetra.</li>';
+}
+load().catch(e => { $("loading").textContent = "Non riesco a caricare i pezzi: " + e.message; });
+
+// ---------------- cinematica ----------------
+const M4 = () => new THREE.Matrix4();
+function rotAbout(px, py, pz, ax, ay, az, a) {
+  const T = M4().makeTranslation(px, py, pz), R = M4().makeRotationAxis(new THREE.Vector3(ax, ay, az), a), Ti = M4().makeTranslation(-px, -py, -pz);
+  return T.multiply(R).multiply(Ti);
+}
+const rotX = (y, z, aDeg) => rotAbout(0, y, z, 1, 0, 0, aDeg * DEG);
+const angYZ = v => Math.atan2(v[1], v[0]) / DEG;
+function rigidYZ(a0, b0, a1, b1) {   // moto rigido nel piano y-z che porta a0-b0 su a1-b1 (come rigid_yz dello script)
+  const a = angYZ([b1[0] - a1[0], b1[1] - a1[1]]) - angYZ([b0[0] - a0[0], b0[1] - a0[1]]);
+  const c = Math.cos(a * DEG), s = Math.sin(a * DEG);
+  const ty = a1[0] - (c * a0[0] - s * a0[1]), tz = a1[1] - (s * a0[0] + c * a0[1]);
+  return M4().set(1, 0, 0, 0, 0, c, -s, ty, 0, s, c, tz, 0, 0, 0, 1);
+}
+function lidRow(dphi) {   // interpolazione della tabella della cinematica palpebre
+  const T = meta.lid; const d = Math.min(Math.max(dphi, T[0].d), T[T.length - 1].d);
+  let i = 0; while (i < T.length - 2 && T[i + 1].d < d) i++;
+  const a = T[i], b = T[i + 1], f = (d - a.d) / (b.d - a.d), L = (x, y) => x + (y - x) * f, P = (x, y) => [L(x[0], y[0]), L(x[1], y[1])];
+  return { top: L(a.top, b.top), bot: L(a.bot, b.bot), JA0: a.JA0, PA0: a.PA0, JA1: P(a.JA1, b.JA1), PA1: P(a.PA1, b.PA1),
+           JB0: a.JB0, PB0: a.PB0, JB1: P(a.JB1, b.JB1), PB1: P(a.PB1, b.PB1) };
+}
+const set = (n, m) => { const o = meshes[n]; if (o) o.matrix.copy(m); };
+let last = { y: 0, x: 0, l: [0, 0], r: [0, 0] };
+function pose() {
+  const E = meta.E, a = S.act;
+  const alpha = -(a.y - cal.Y[1]);              // Y su -> bulbi su (rotazione negativa attorno a +x)
+  const phi = a.x - cal.X[1];                   // X a destra di chi guarda -> +z
+  const tilt = rotX(E[0], E[1], alpha);
+  for (const n of ["CoreY_PIP:EyeCorePivotHolder", "XAxisA_PIP:EyeCorePivotHolder", "servo_X"]) set(n, tilt);
+  const cy = meta.Ycy;
+  set("CoreY_PIP:VerticalHorn", rotX(cy[0], cy[1], alpha));
+  const ca = Math.cos(alpha * DEG), sa = Math.sin(alpha * DEG), v = [0, 45.5];   // parallelogramma Y
+  set("CoreY_PIP:PivotLarge", M4().makeTranslation(0, (ca * v[0] - sa * v[1]) - v[0], (sa * v[0] + ca * v[1]) - v[1]));
+  const rz = (x) => tilt.clone().multiply(rotAbout(x, E[0], 0, 0, 0, 1, phi * DEG));
+  set("XAxisB_PIP:CentralServoHorn", rz(0));
+  const cp = Math.cos(phi * DEG), sp = Math.sin(phi * DEG);
+  set("XAxisB_PIP:LateralFrame", tilt.clone().multiply(M4().makeTranslation(-40 * sp, 40 * cp - 40, 0)));
+  for (const [n, x] of [["XAxisB_PIP:EyeAdaptor", 100], ["XAxisB_PIP:EyeAdaptor_2", -100], ["XAxisA_PIP:EyeAdaptor_R", 100],
+                        ["XAxisA_PIP:EyeAdaptor_L", -100], ["eye_1", 100], ["eye_2", -100], ["eye_1_pupil", 100], ["eye_2_pupil", -100]]) set(n, rz(x));
+  // palpebre: frazione aperta -> dphi del servo (34 = chiuse, -46 = aperte)
+  const span = meta.DPHI_CLOSED - meta.DPHI_OPEN;
+  for (const [side, deg, c] of [["R", a.r, cal.R], ["L", a.l, cal.L]]) {
+    const frac = Math.min(1.05, Math.max(-0.05, degLid(c, deg)));
+    const k = lidRow(meta.DPHI_CLOSED - frac * span);
+    set("hornA_" + side, rotX(meta.F[0], meta.F[1], meta.DPHI_CLOSED - frac * span));
+    set("lidTop_" + side, rotX(E[0], E[1], k.top));
+    set("lidBot_" + side, rotX(E[0], E[1], k.bot));
+    set("linkA_" + side, rigidYZ(k.JA0, k.PA0, k.JA1, k.PA1));
+    set("linkB_" + side, rigidYZ(k.JB0, k.PB0, k.JB1, k.PB1));
+    last[side.toLowerCase()] = [k.top, k.bot];
+  }
+  last.y = alpha; last.x = phi;
+}
+
+// ---------------- visibilita' ----------------
+function applyVisibility() {
+  const xr = $("xray").checked;
+  for (const m of Object.values(meshes)) {
+    const k = m.userData.kind;
+    m.visible = (k === "static" ? $("showBase").checked : k === "lid" ? $("showLids").checked : k === "eye" ? $("showEyes").checked : true);
+    const ghost = xr && (k === "static" || k === "eye" || k === "lid");
+    m.material.transparent = ghost; m.material.opacity = ghost ? 0.18 : 1; m.material.depthWrite = !ghost;
+  }
+}
+["showBase", "showLids", "showEyes", "xray"].forEach(id => $(id).onchange = applyVisibility);
+
+// ---------------- interfaccia ----------------
+let speed = 1, paused = false;
+$("sketch").onchange = configure; $("testa").onchange = configure;
+$("speed").onchange = e => speed = +e.target.value;
+const togglePause = () => { paused = !paused; $("pause").classList.toggle("on", paused); };
+$("pause").onclick = togglePause;
+$("servoSpeed").oninput = e => { eyeSpeed = +e.target.value; $("servoSpeedVal").textContent = eyeSpeed + " °/s"; };
+$("corner").onchange = e => { cornerOn = e.target.checked; log(cornerOn ? "angoli tagliati: accesi" : "angoli tagliati: spenti"); };
+document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => command(b.dataset.cmd));
+for (const n of [7, 8, 9, 4, 5, 6, 1, 2, 3]) { const b = document.createElement("button"); b.type = "button"; b.textContent = n;
+  b.title = "Posa ferma " + POSE[n - 1]; b.onclick = () => command(String(n)); $("keypad").append(b); }
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === " ") { e.preventDefault(); togglePause(); return; }
+  if ("123456789rbtk".includes(e.key)) command(e.key);
+});
+
+// ---------------- ciclo ----------------
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+}
+let lastT = performance.now(), acc = 0, lastCol = 0;
+function frame(t) {
+  const real = Math.min(100, t - lastT); lastT = t;
+  if (!paused) { acc += real * speed; while (acc >= 10) { acc -= 10; S.now += 10; step(S.now); servoFollow(10); } }
+  if (ready) {
+    pose();
+    if (colReady && t - lastCol > 70) { lastCol = t; checkCollisions(); }
+    $("aY").textContent = `${(S.act.y).toFixed(1)}° → ${(-last.y).toFixed(1)}°`;
+    $("aX").textContent = `${(S.act.x).toFixed(1)}° → ${last.x.toFixed(1)}°`;
+    $("aL").textContent = `${last.l[0].toFixed(1)}° / ${last.l[1].toFixed(1)}°`;
+    $("aR").textContent = `${last.r[0].toFixed(1)}° / ${last.r[1].toFixed(1)}°`;
+  }
+  $("tag").textContent = S.mode === "hold" ? "POSA FERMA" : S.tremN ? "TREMITO" : S.scattiN ? "SCATTI" : S.blinkPhase ? "BATTITO" : "";
+  $("clock").textContent = (S.now / 1000).toFixed(1) + " s";
+  resize(); controls.update(); renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.bancoDebug = { command, pose, checkCollisions, pairs: () => pairs.length };   // per provare dalla console
+})();
+</script>

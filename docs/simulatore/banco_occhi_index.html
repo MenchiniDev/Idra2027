@@ -1,0 +1,648 @@
+<!doctype html><html><head><meta charset="utf-8"><style>[hidden]{display:none!important}</style></head><body><title>Banco occhi D85</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: banco di prova — a sinistra la maschera (la scena), a destra gli strumenti (mappa sguardo, servo, registro). */
+:root {
+  --bg: #eef0ec; --panel: #f9faf7; --ink: #1d2320; --muted: #5d6762; --line: #cfd5cf;
+  --accent: #0b7a63; --accent2: #b4521f; --ghost: #7a8780;
+  --skin: #3a4a43; --skin2: #2b3833; --sclera: #f4f1e6; --iris: #b31d1d; --lid: #55665e;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141917; --panel: #1c2320; --ink: #e4e9e5; --muted: #98a59e; --line: #303a35;
+  --accent: #3cc4a2; --accent2: #f08a4b; --ghost: #7d8b84;
+  --skin: #33443c; --skin2: #26332d; --sclera: #ece8da; --iris: #d22b2b; --lid: #4c5e55; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141917; --panel: #1c2320; --ink: #e4e9e5; --muted: #98a59e; --line: #303a35;
+  --accent: #3cc4a2; --accent2: #f08a4b; --ghost: #7d8b84;
+  --skin: #33443c; --skin2: #26332d; --sclera: #ece8da; --iris: #d22b2b; --lid: #4c5e55; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 14px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--muted); font-size: 14px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 12px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; }
+.grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lbl { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+button, select { font: 500 13px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+button kbd { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-left: 4px; }
+button.on kbd { color: inherit; }
+input[type=range] { width: 110px; accent-color: var(--accent); }
+.val { font-family: var(--font-mono); font-size: 12px; min-width: 56px; font-variant-numeric: tabular-nums; }
+.main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.card h2 { font-family: var(--font-mono); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; }
+canvas { display: block; width: 100%; }
+#scene { aspect-ratio: 4 / 3; max-width: 100%; }
+.side { display: grid; gap: 14px; min-width: 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 520px) { .two { grid-template-columns: minmax(0, 1fr); } }
+#map { aspect-ratio: 1; max-width: 100%; }
+#strip { height: 150px; }
+.servos { display: grid; gap: 7px; font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.srow { display: grid; grid-template-columns: 88px minmax(0, 1fr) 64px; align-items: center; gap: 8px; }
+.track { position: relative; height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; }
+.track i { position: absolute; top: -3px; width: 3px; height: 14px; border-radius: 1px; }
+.track .cmd { background: var(--ghost); opacity: .7; }
+.track .act { background: var(--accent); }
+#log { font-family: var(--font-mono); font-size: 12px; line-height: 1.65; margin: 0; padding: 0; list-style: none; max-height: 190px; overflow: auto; }
+#log li { display: flex; gap: 10px; }
+#log time { color: var(--muted); min-width: 58px; font-variant-numeric: tabular-nums; }
+#log .ev-mostro { color: var(--accent2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+.legend span.dash::before { background: none; border-top: 2px dashed var(--c); height: 0; }
+.keypad { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; }
+.keypad button { padding: 5px 0; font-family: var(--font-mono); }
+.note { color: var(--muted); font-size: 13px; line-height: 1.55; max-width: 70ch; margin: 14px 0 0; }
+.note b { color: var(--ink); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Banco occhi D85</h1>
+    <span class="sub" id="subtitle">Testa 1 · EyeD85_mostro · stessa logica del firmware sull'ESP32</span>
+  </header>
+
+  <div class="bar">
+    <div class="grp"><span class="lbl">Sketch</span>
+      <select id="sketch"><option value="mostro">EyeD85_mostro</option><option value="mandibola">EyeD85_mandibola</option></select>
+    </div>
+    <div class="grp"><span class="lbl">Testa</span>
+      <select id="testa"><option value="1">1</option><option value="2">2</option></select>
+    </div>
+    <div class="grp"><span class="lbl">Tempo</span>
+      <select id="speed"><option value="0.1">× 0.1</option><option value="0.25">× 0.25</option><option value="0.5">× 0.5</option><option value="1" selected>× 1</option></select>
+      <button id="pause" type="button">Pausa<kbd>spazio</kbd></button>
+    </div>
+    <div class="grp"><span class="lbl">Servo occhi</span>
+      <input type="range" id="servoSpeed" min="120" max="900" step="10" value="420" aria-label="Velocità massima dei servo degli occhi">
+      <span class="val" id="servoSpeedVal">420 °/s</span>
+    </div>
+    <div class="grp">
+      <label class="lbl" for="corner" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="corner" checked> angoli tagliati</label>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h2><span>La maschera vista da davanti</span><span id="modeTag">movimento casuale</span></h2>
+      <canvas id="scene" aria-label="Animazione della maschera: occhi, palpebre e mandibola"></canvas>
+      <div class="legend">
+        <span style="--c: var(--iris)">pupilla = dove arriva il servo</span>
+        <span class="dash" style="--c: var(--ghost)">cerchio tratteggiato = dove il codice comanda</span>
+      </div>
+      <div class="bar" style="margin:12px 0 0">
+        <div class="grp"><span class="lbl">Comandi</span>
+          <button type="button" data-cmd="t" class="mostro-only">Tremito<kbd>t</kbd></button>
+          <button type="button" data-cmd="k" class="mostro-only">Scatti<kbd>k</kbd></button>
+          <button type="button" data-cmd="b">Battito<kbd>b</kbd></button>
+          <button type="button" data-cmd="w">Occhiolino<kbd>w</kbd></button>
+          <button type="button" data-cmd="m">Mandibola<kbd>m</kbd></button>
+          <button type="button" data-cmd="n">5 azioni<kbd>n</kbd></button>
+          <button type="button" data-cmd="r">Riparti<kbd>r</kbd></button>
+        </div>
+        <div class="grp"><span class="lbl">Pose 1–9</span>
+          <div class="keypad" id="keypad"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="two">
+        <div class="card">
+          <h2><span>Mappa dello sguardo</span><span id="xyVal">X 0.00 · Y 0.00</span></h2>
+          <canvas id="map" aria-label="Mappa X/Y con il limite degli angoli e la scia dello sguardo"></canvas>
+        </div>
+        <div class="card">
+          <h2><span>Servo (gradi)</span><span id="mood">curioso</span></h2>
+          <div class="servos" id="servos"></div>
+          <div class="legend"><span style="--c: var(--ghost)">comando</span><span style="--c: var(--accent)">servo</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>Ultimi 6 secondi</span><span>X e Y, −1 … +1</span></h2>
+        <canvas id="strip" aria-label="Grafico di X e Y negli ultimi 6 secondi"></canvas>
+        <div class="legend">
+          <span style="--c: var(--accent)">X servo</span><span class="dash" style="--c: var(--accent)">X comando</span>
+          <span style="--c: var(--accent2)">Y servo</span><span class="dash" style="--c: var(--accent2)">Y comando</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>Registro (come la seriale a 115200)</span><span id="clock">0.0 s</span></h2>
+        <ul id="log"></ul>
+      </div>
+    </div>
+  </div>
+
+  <p class="note"><b>Come leggerla.</b> Il codice del firmware calcola a ogni passo da 10 ms dove devono andare X, Y, palpebre e mandibola.
+  Qui gira la stessa logica, con gli stessi numeri di <code>config.h</code>. Il cerchio tratteggiato è il comando; la pupilla piena è un servo
+  simulato che non può superare la velocità impostata sopra (un SG90 a vuoto fa circa 600 °/s, con i bulbi D85 molto meno).
+  Se sulla maschera vera vedi qualcosa di diverso da qui, la differenza sta nella meccanica (peso, giochi, tiranti) e non nel codice.
+  X = +1 è la destra di chi guarda, come nel firmware. Le scelte casuali sono diverse da quelle dell'ESP, quindi la sequenza non coincide.</p>
+</div>
+
+<script>
+(() => {
+// ================= configurazione (da config.h) =================
+const CAL = {
+  1: { X: [54, 90, 139], Y: [10, 45, 80], L: [90, 170], R: [90, 10] },
+  2: { X: [40, 80, 120], Y: [10, 45, 80], L: [90, 170], R: [80, 10] },
+};
+const BASE = {
+  RANGE_X: 1, RANGE_Y: 1, EXTREME_PROB: 0.40,
+  CORNER_SUM: 1.25, CORNER_SUM_DOWN: 1.10, CORNER_LID_MAX: 0.80,
+  LID_OPEN_REST: 0.95, LID_LOOK_DOWN: 0.50, LID_LOOK_UP: 0.10, LID_REST_MIN: 0.30,
+  FIX_MIN_MS: 250, FIX_MAX_MS: 1600, SACCADE_BASE_MS: 120, SACCADE_PER_UNIT: 180,
+  NEW_POINT_PROB: 0.80, GLANCE_PROB: 0.10,
+  BLINK_CLOSE_MS: 110, BLINK_HOLD_MS: 50, BLINK_OPEN_MS: 190, WINK_HOLD_MS: 450,
+  SPEED_SCALE: 1, FIXED_MOOD: 1,
+  JAW_CLOSED: 10, JAW_OPEN: 60, JAW_MAX_TRAVEL: 90, JAW_EVENT_MIN_MS: 2500, JAW_EVENT_MAX_MS: 9000,
+  JAW_FULL_MS: 220, JAW_REST: 0, JAW_SYNC_EYES: 1,
+};
+const SKETCH = {
+  mandibola: { BLINK_MIN_MS: 1500, BLINK_MAX_MS: 4500, DOUBLE_BLINK_PROB: 0.15, BLINK_AFTER_BIG: 0.35, WINK_PROB: 0.08,
+    MICRO_AMP: 0.05, MOSTRO: false },
+  mostro: { BLINK_MIN_MS: 3500, BLINK_MAX_MS: 9000, DOUBLE_BLINK_PROB: 0.05, BLINK_AFTER_BIG: 0.10, WINK_PROB: 0.04,
+    MICRO_AMP: 0, MOSTRO: true,
+    TREMOR_MIN_MS: 3000, TREMOR_MAX_MS: 10000, TREMOR_AMP_MIN: 0.25, TREMOR_AMP_MAX: 0.45,
+    TREMOR_HALF_MIN_MS: 70, TREMOR_HALF_MAX_MS: 110, TREMOR_HALF_MIN: 6, TREMOR_HALF_MAX: 16,
+    SCATTI_PROB: 0.15, SCATTI_MIN: 2, SCATTI_MAX: 5, SCATTI_AMP_MIN: 0.50, SCATTI_AMP_MAX: 0.90,
+    SCATTI_MOVE_MS: 110, SCATTI_HOLD_MIN_MS: 60, SCATTI_HOLD_MAX_MS: 220 },
+};
+const MOODS = [
+  { name: "calmo", fix: 1.3, speed: 0.85, range: 0.85, blink: 1.20, lid: 0.00 },
+  { name: "curioso", fix: 1.0, speed: 1.00, range: 1.00, blink: 1.00, lid: 0.05 },
+  { name: "agitato", fix: 0.45, speed: 1.25, range: 1.00, blink: 0.60, lid: 0.10 },
+  { name: "assonnato", fix: 1.6, speed: 0.65, range: 0.75, blink: 1.60, lid: -0.35 },
+];
+const JAW_W = [[10,10,20,40,20],[25,20,10,25,20],[40,30,0,10,20],[5,5,70,10,10]];
+const JAW_FREQ = [1.4, 1.0, 0.6, 1.8];
+const JAW_NAMES = ["morso", "ruggito", "sbadiglio", "borbottio", "scatto"];
+let C, cal, cornerOn = true;
+
+// ================= utilita' =================
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a));          // random(a,b) di Arduino
+const frand = (a, b) => a + (b - a) * Math.random();
+const chance = p => Math.random() < p;
+const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
+const easeOut = t => { t = 1 - t; return 1 - t * t * t; };
+const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+class Move {
+  constructor() { this.from = 0; this.to = 0; this.cur = 0; this.t0 = 0; this.dur = 0; this.smooth = false; }
+  go(target, ms, sm, now) { this.from = this.cur; this.to = target; this.t0 = now; this.dur = Math.max(0, Math.round(ms)); this.smooth = sm; if (!this.dur) this.cur = target; }
+  done(now) { return this.dur === 0 || now - this.t0 >= this.dur; }
+  update(now) { if (this.done(now)) { this.cur = this.to; return; } const t = (now - this.t0) / this.dur;
+    this.cur = this.from + (this.to - this.from) * (this.smooth ? easeInOut(t) : easeOut(t)); }
+}
+const axisDeg = (c, v) => { v = clamp(v, -1, 1); return v >= 0 ? c[1] + (c[2] - c[1]) * v : c[1] + (c[1] - c[0]) * v; };
+const degAxis = (c, d) => { const up = c[2] - c[1], dn = c[1] - c[0]; const s = d - c[1];
+  return (Math.sign(s) === Math.sign(up) || s === 0) ? s / up : s / dn; };
+const lidDeg = (c, v) => c[0] + (c[1] - c[0]) * clamp(v, 0, 1);
+const degLid = (c, d) => (d - c[0]) / (c[1] - c[0]);
+const jawClampDeg = d => clamp(d, C.JAW_CLOSED - C.JAW_MAX_TRAVEL, C.JAW_CLOSED + C.JAW_MAX_TRAVEL);
+const jawDeg = v => jawClampDeg(C.JAW_CLOSED + (C.JAW_OPEN - C.JAW_CLOSED) * clamp(v, 0, 1));
+
+// ================= stato (come nel .ino) =================
+let S;
+function resetState() {
+  S = {
+    now: 0, mode: "random", mood: C.FIXED_MOOD,
+    gazeX: new Move(), gazeY: new Move(), lid: new Move(), jaw: new Move(),
+    fixX: 0, fixY: 0, microX: 0, microY: 0, lidLevel: C.LID_OPEN_REST, holdX: 0, holdY: 0, holdJaw: C.JAW_CLOSED,
+    blinkPhase: 0, blinksPending: 0, blinkMask: 3, lastWink: 2, blinkHoldUntil: 0,
+    nextGazeAt: rnd(300, 1500), nextMicroAt: 0, nextBlinkAt: 0,
+    jawSteps: [], jawI: 0, jawAct: 0, jawDemo: 0, jawBusy: false, jawMoving: false, jawEyes: 0, jawHoldUntil: 0, nextJawAt: rnd(2000, 5000),
+    tremX: 0, tremAmp: 0, tremSign: 1, tremN: 0, tremHalf: 70, tremNextAt: 0, nextTremorAt: 0,
+    scattiN: 0, scattiAmp: 0, scattiSide: 1, scattiBackX: 0, scattiNextAt: 0,
+    cmd: { x: 0, y: 0, l: 0, r: 0, j: 0 }, act: null, cx: 0, cy: 0,
+  };
+  scheduleBlink(0);
+  if (C.MOSTRO) scheduleTremor(0);
+  const cmd = degreesFor(0, 0, S.lidLevel, S.lidLevel, jawDeg(C.JAW_REST));
+  S.cmd = cmd; S.act = { ...cmd };
+}
+
+// ---------- palpebre ----------
+function lidRest() {
+  const y = S.gazeY.cur + S.microY;
+  const follow = y < 0 ? C.LID_LOOK_DOWN * y : C.LID_LOOK_UP * y;
+  const jawFx = S.jawEyes > 0 ? 0.30 : (S.jawEyes < 0 ? -0.45 : 0);
+  return clamp(C.LID_OPEN_REST + MOODS[S.mood].lid + follow + C.JAW_SYNC_EYES * jawFx, C.LID_REST_MIN, 1);
+}
+const fixationMs = () => Math.round(clamp(frand(C.FIX_MIN_MS, C.FIX_MAX_MS) * MOODS[S.mood].fix, 150, 12000));
+function scheduleBlink(now) { S.nextBlinkAt = now + Math.round(frand(C.BLINK_MIN_MS, C.BLINK_MAX_MS) * MOODS[S.mood].blink); }
+function startBlink(now, allowDouble, mask) {
+  if (S.blinkPhase) return;
+  S.blinkMask = mask;
+  S.blinksPending = (allowDouble && mask === 3 && chance(C.DOUBLE_BLINK_PROB)) ? 1 : 0;
+  S.blinkPhase = 1; S.lid.cur = S.lidLevel;
+  S.lid.go(0, C.BLINK_CLOSE_MS / C.SPEED_SCALE, false, now);
+  log(mask === 3 ? "battito" : "occhiolino " + (mask === 1 ? "sinistro" : "destro"));
+}
+function updateBlink(now) {
+  const roar = S.jawEyes > 0 && C.JAW_SYNC_EYES > 0;
+  if (S.blinkPhase === 1 && S.lid.done(now)) {
+    let hold = S.blinkMask === 3 ? C.BLINK_HOLD_MS : C.WINK_HOLD_MS;
+    if (S.mood === 3) hold *= frand(3, 12);
+    if (roar) hold = 0;
+    S.blinkHoldUntil = now + hold; S.blinkPhase = 2;
+  } else if (S.blinkPhase === 2 && now >= S.blinkHoldUntil) {
+    S.lid.go(S.lidLevel, C.BLINK_OPEN_MS / (MOODS[S.mood].speed * C.SPEED_SCALE), true, now); S.blinkPhase = 3;
+  } else if (S.blinkPhase === 3) {
+    S.lid.to = S.lidLevel;
+    if (S.lid.done(now)) {
+      if (S.blinksPending && !roar) { S.blinksPending--; S.blinkPhase = 0; startBlink(now, false, 3); }
+      else { S.blinkPhase = 0; scheduleBlink(now); }
+    }
+  }
+  S.lid.update(now);
+}
+
+// ---------- mostro: tremito e scatti ----------
+function scheduleTremor(now) { S.nextTremorAt = now + rnd(C.TREMOR_MIN_MS, C.TREMOR_MAX_MS); }
+function startTremor(now) {
+  S.tremN = rnd(C.TREMOR_HALF_MIN, C.TREMOR_HALF_MAX + 1); S.tremAmp = frand(C.TREMOR_AMP_MIN, C.TREMOR_AMP_MAX);
+  S.tremHalf = rnd(C.TREMOR_HALF_MIN_MS, C.TREMOR_HALF_MAX_MS + 1); S.tremSign = chance(0.5) ? 1 : -1;
+  S.tremNextAt = now; S.microX = S.microY = 0;
+  log(`tremito (±${S.tremAmp.toFixed(2)}, ${S.tremN} mezze da ${S.tremHalf} ms)`, true);
+}
+function updateTremor(now) {
+  if (!S.tremN || now < S.tremNextAt) return;
+  S.tremN--; S.tremX = S.tremN ? S.tremSign * S.tremAmp : 0; S.tremSign = -S.tremSign; S.tremNextAt = now + S.tremHalf;
+  if (!S.tremN) scheduleTremor(now);
+}
+function startScatti(now) {
+  S.gazeX.cur += S.microX; S.gazeY.cur += S.microY; S.microX = S.microY = 0;
+  S.gazeY.go(S.gazeY.cur, 0, false, now);
+  S.scattiN = rnd(C.SCATTI_MIN, C.SCATTI_MAX + 1); S.scattiAmp = frand(C.SCATTI_AMP_MIN, C.SCATTI_AMP_MAX) * C.RANGE_X;
+  S.scattiSide = S.gazeX.cur > 0 ? -1 : 1; S.scattiBackX = S.gazeX.cur; S.scattiNextAt = now;
+  log(`scatti (${S.scattiN} fino a ±${S.scattiAmp.toFixed(2)})`, true);
+}
+function updateScatti(now) {
+  if (!S.scattiN || !S.gazeX.done(now) || now < S.scattiNextAt) return;
+  S.scattiN--;
+  const tx = S.scattiN ? S.scattiSide * S.scattiAmp : S.scattiBackX;
+  S.scattiSide = -S.scattiSide;
+  const d = Math.round(C.SCATTI_MOVE_MS / C.SPEED_SCALE);
+  S.gazeX.go(tx, d, false, now);
+  S.scattiNextAt = now + d + rnd(C.SCATTI_HOLD_MIN_MS, C.SCATTI_HOLD_MAX_MS + 1);
+  if (!S.scattiN) { S.fixX = tx; S.nextGazeAt = S.scattiNextAt + fixationMs(); S.nextMicroAt = S.scattiNextAt; }
+}
+
+// ---------- sguardo ----------
+function pickGaze(now) {
+  if (C.MOSTRO && chance(C.SCATTI_PROB)) { startScatti(now); return; }
+  const M = MOODS[S.mood]; const rx = C.RANGE_X * M.range, ry = C.RANGE_Y * M.range; let tx, ty;
+  if (chance(0.05)) { tx = frand(-0.1, 0.1); ty = frand(-0.1, 0.1); }
+  else if (chance(C.EXTREME_PROB)) { tx = (chance(0.5) ? rx : -rx) * frand(0.75, 1); ty = chance(0.5) ? (chance(0.5) ? ry : -ry) * frand(0.6, 1) : frand(-ry, ry); }
+  else if (chance(C.NEW_POINT_PROB)) { tx = frand(-rx, rx); ty = frand(-ry, ry); }
+  else { tx = S.fixX + frand(-0.3, 0.3); ty = S.fixY + frand(-0.25, 0.25); }
+  tx = clamp(tx, -C.RANGE_X, C.RANGE_X); ty = clamp(ty, -C.RANGE_Y, C.RANGE_Y);
+  S.gazeX.cur += S.microX; S.gazeY.cur += S.microY; S.microX = S.microY = 0;
+  const dist = Math.hypot(tx - S.gazeX.cur, ty - S.gazeY.cur);
+  let dur = Math.round((C.SACCADE_BASE_MS + C.SACCADE_PER_UNIT * dist) / (M.speed * C.SPEED_SCALE));
+  const glance = chance(C.GLANCE_PROB); if (glance) dur = Math.round(dur * frand(3, 6));
+  S.gazeX.go(tx, dur, glance, now); S.gazeY.go(ty, dur, glance, now);
+  S.fixX = tx; S.fixY = ty; S.nextGazeAt = now + dur + fixationMs(); S.nextMicroAt = now + dur + rnd(150, 500);
+  const roar = S.jawEyes > 0 && C.JAW_SYNC_EYES > 0;
+  if (dist > 0.6 && !glance && !roar && chance(C.BLINK_AFTER_BIG)) startBlink(now, true, 3);
+}
+
+// ---------- angoli tagliati + uscita ----------
+function cornerClip(x, y) {
+  x = clamp(x, -1, 1); y = clamp(y, -1, 1);
+  if (!cornerOn) return [x, y];
+  const lim = y < 0 ? C.CORNER_SUM_DOWN : C.CORNER_SUM; const s = Math.abs(x) + Math.abs(y);
+  if (s > lim) { const k = lim / s; x *= k; y *= k; }
+  return [x, y];
+}
+function cornerT(x, y) {
+  const lim = y < 0 ? C.CORNER_SUM_DOWN : C.CORNER_SUM;
+  if (!cornerOn || lim <= 1) return 0;
+  return clamp((Math.abs(x) + Math.abs(y) - 1) / (lim - 1), 0, 1);
+}
+function degreesFor(x, y, l, r, jd) {
+  [x, y] = cornerClip(x, y);
+  const lidMax = 1 - (1 - C.CORNER_LID_MAX) * cornerT(x, y);
+  l = Math.min(l, lidMax); r = Math.min(r, lidMax);
+  S.cx = x; S.cy = y;
+  return { x: clamp(axisDeg(cal.X, x), 0, 180), y: clamp(axisDeg(cal.Y, y), 0, 180),
+           l: clamp(lidDeg(cal.L, l), 0, 180), r: clamp(lidDeg(cal.R, r), 0, 180), j: clamp(jd, 0, 180) };
+}
+
+// ---------- mandibola ----------
+function jawAdd(steps, to, want, smooth, hold) {
+  to = clamp(to, 0, 1); const from = steps.length ? steps[steps.length - 1].to : S.jaw.cur;
+  let ms = Math.round(want / (MOODS[S.mood].speed * C.SPEED_SCALE)); const minMs = Math.round(Math.abs(to - from) * C.JAW_FULL_MS);
+  if (ms < minMs) ms = minMs; steps.push({ to, ms, smooth, hold: Math.round(hold) });
+}
+function startJaw(now, act) {
+  if (act < 0) { const w = JAW_W[S.mood]; let r = rnd(0, w.reduce((a, b) => a + b, 0)); act = 0;
+    for (let i = 0; i < 5; i++) { if (r < w[i]) { act = i; break; } r -= w[i]; } }
+  const st = []; S.jawEyes = 0; const rest = C.JAW_REST;
+  if (act === 0) { const n = 1 + rnd(0, S.mood === 2 ? 5 : 2);
+    for (let i = 0; i < n; i++) { jawAdd(st, frand(n > 2 ? 0.30 : 0.50, 1), 130, false, rnd(30, 110)); jawAdd(st, rest, 100, false, rnd(50, n > 2 ? 90 : 220)); } }
+  else if (act === 1) { S.jawEyes = 1; S.blinksPending = 0; if (S.blinkPhase === 2) S.blinkHoldUntil = now;
+    jawAdd(st, frand(0.92, 1), 380, true, rnd(80, 200)); const n = 4 + rnd(0, 7);
+    for (let i = 0; i < n; i++) jawAdd(st, frand(0.84, 1), rnd(70, 140), false, 0);
+    st[st.length - 1].hold = rnd(300, 1200); jawAdd(st, rest, 650, true, 0); }
+  else if (act === 2) { S.jawEyes = -1; jawAdd(st, frand(0.80, 1), rnd(900, 1600), true, rnd(700, 2000)); jawAdd(st, rest, rnd(900, 1500), true, 0); }
+  else if (act === 3) { const n = 3 + rnd(0, 7);
+    for (let i = 0; i < n; i++) { jawAdd(st, frand(0.12, 0.45), rnd(90, 200), false, rnd(0, 60)); jawAdd(st, frand(0, 0.08), rnd(80, 160), false, rnd(0, 120)); }
+    jawAdd(st, rest, 150, false, 0); }
+  else { act = 4; const n = chance(0.35) ? 2 : 1;
+    for (let i = 0; i < n; i++) { jawAdd(st, frand(0.20, 0.50), 90, false, rnd(30, 90)); jawAdd(st, rest, 90, false, rnd(60, 150)); } }
+  S.jawSteps = st; S.jawI = 0; S.jawAct = act; S.jawBusy = true; S.jawMoving = true;
+  S.jaw.go(st[0].to, st[0].ms, st[0].smooth, now);
+  log("mandibola: " + JAW_NAMES[act]);
+}
+function scheduleJaw(now) { S.nextJawAt = now + Math.round(frand(C.JAW_EVENT_MIN_MS, C.JAW_EVENT_MAX_MS) * JAW_FREQ[S.mood]); }
+function updateJaw(now) {
+  if (S.jawBusy) {
+    if (S.jawMoving) { if (S.jaw.done(now)) { S.jawHoldUntil = now + S.jawSteps[S.jawI].hold; S.jawMoving = false; } }
+    else if (now >= S.jawHoldUntil) {
+      if (++S.jawI < S.jawSteps.length) { const s = S.jawSteps[S.jawI]; S.jaw.go(s.to, s.ms, s.smooth, now); S.jawMoving = true; }
+      else { S.jawBusy = false; const big = S.jawAct === 1 || S.jawAct === 2; S.jawEyes = 0;
+        if (S.jawDemo) S.nextJawAt = now + 1200; else scheduleJaw(now);
+        if (big && C.JAW_SYNC_EYES > 0 && chance(0.6)) startBlink(now, false, 3); }
+    }
+  } else if (now >= S.nextJawAt) {
+    if (S.jawDemo) { const a = S.jawDemo - 1; S.jawDemo = S.jawDemo < 5 ? S.jawDemo + 1 : 0; startJaw(now, a); }
+    else startJaw(now, -1);
+  }
+  S.jaw.update(now);
+}
+
+// ---------- passo da 10 ms (update() del firmware) ----------
+function step(now) {
+  if (S.mode === "hold") { S.cmd = degreesFor(S.holdX, S.holdY, 1, 1, jawClampDeg(S.holdJaw)); return; }
+  const weird = S.tremN || S.scattiN;
+  if (!weird && S.gazeX.done(now) && now >= S.nextGazeAt) pickGaze(now);
+  if (C.MOSTRO) { updateScatti(now); }
+  S.gazeX.update(now); S.gazeY.update(now);
+  if (C.MOSTRO) { if (!weird && S.gazeX.done(now) && now >= S.nextTremorAt) startTremor(now); updateTremor(now); }
+  if (C.MICRO_AMP > 0 && !S.tremN && !S.scattiN && S.gazeX.done(now) && now >= S.nextMicroAt) {
+    S.microX = frand(-C.MICRO_AMP, C.MICRO_AMP); S.microY = frand(-C.MICRO_AMP, C.MICRO_AMP) * 0.7; S.nextMicroAt = now + rnd(200, 700);
+  }
+  updateJaw(now);
+  const roar = S.jawEyes > 0 && C.JAW_SYNC_EYES > 0;
+  if (!S.blinkPhase && !roar && now >= S.nextBlinkAt) {
+    let mask = 3; if (chance(C.WINK_PROB)) mask = chance(0.5) ? 1 : 2; startBlink(now, true, mask);
+  }
+  S.lidLevel += (lidRest() - S.lidLevel) * 0.1;
+  updateBlink(now);
+  const lidL = (S.blinkPhase && (S.blinkMask & 1)) ? S.lid.cur : S.lidLevel;
+  const lidR = (S.blinkPhase && (S.blinkMask & 2)) ? S.lid.cur : S.lidLevel;
+  S.cmd = degreesFor(S.gazeX.cur + S.microX + S.tremX, S.gazeY.cur + S.microY, lidL, lidR, jawDeg(S.jaw.cur));
+}
+
+// ---------- servo simulati (velocita' massima) ----------
+let eyeSpeed = 420; const JAW_SPEED = 375;   // DS3225: 0.16 s / 60 gradi
+function servoFollow(dtMs) {
+  const k = (s) => s * dtMs / 1000;
+  for (const key of ["x", "y", "l", "r", "j"]) {
+    const max = k(key === "j" ? JAW_SPEED : eyeSpeed);
+    const d = S.cmd[key] - S.act[key]; S.act[key] += clamp(d, -max, max);
+  }
+}
+
+// ================= comandi (come la seriale) =================
+const POSE = ["in basso a sinistra", "in basso", "in basso a destra", "a sinistra", "al centro", "a destra", "in alto a sinistra", "in alto", "in alto a destra"];
+function command(c) {
+  const now = S.now;
+  if (c === "c" || (c >= "1" && c <= "9")) {
+    const k = c === "c" ? 4 : c.charCodeAt(0) - 49; S.holdX = (k % 3) - 1; S.holdY = Math.floor(k / 3) - 1;
+    S.mode = "hold"; S.holdJaw = jawDeg(C.JAW_REST);
+    const [px, py] = cornerClip(S.holdX, S.holdY);
+    log(`FERMO ${POSE[k]}: X=${axisDeg(cal.X, px).toFixed(1)} Y=${axisDeg(cal.Y, py).toFixed(1)} gradi`);
+  } else if (c === "r") {
+    S.mode = "random"; S.nextGazeAt = now; S.tremN = S.scattiN = 0; S.tremX = 0; if (C.MOSTRO) scheduleTremor(now);
+    S.jawBusy = false; S.jawDemo = 0; S.nextJawAt = now + 500; log("movimento casuale");
+  } else if (c === "b") startBlink(now, false, 3);
+  else if (c === "w") { S.lastWink = S.lastWink === 1 ? 2 : 1; startBlink(now, false, S.lastWink); }
+  else if (c === "m") { if (S.mode !== "random") log("prima 'r' (movimento casuale)"); else if (S.jawBusy) log("mandibola gia' in movimento"); else startJaw(now, -1); }
+  else if (c === "n") { if (S.mode !== "random") log("prima 'r' (movimento casuale)"); else { S.jawDemo = 1; if (!S.jawBusy) S.nextJawAt = now; log("mandibola: le 5 azioni in fila"); } }
+  else if ((c === "t" || c === "k") && C.MOSTRO) {
+    if (S.mode !== "random") log("prima 'r' (movimento casuale)");
+    else if (S.tremN || S.scattiN) log("gia' in corso, riprovare tra poco");
+    else if (c === "t") startTremor(now); else startScatti(now);
+  }
+  syncUi();
+}
+
+// ================= registro =================
+const logEl = document.getElementById("log");
+function log(text, mostro) {
+  const li = document.createElement("li");
+  const t = document.createElement("time"); t.textContent = (S ? S.now / 1000 : 0).toFixed(2) + " s";
+  const s = document.createElement("span"); s.textContent = text; if (mostro) s.className = "ev-mostro";
+  li.append(t, s); logEl.prepend(li);
+  while (logEl.children.length > 40) logEl.lastChild.remove();
+}
+
+// ================= disegno =================
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let col = {};
+function readColors() { for (const n of ["ink","muted","line","accent","accent2","ghost","skin","skin2","sclera","iris","lid","panel","bg"]) col[n] = css("--" + n); }
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [g, r.width, r.height];
+}
+const scene = document.getElementById("scene"), map = document.getElementById("map"), strip = document.getElementById("strip");
+
+function drawEye(g, cx, cy, R, ax, ay, gx, gy, lid) {
+  g.save();
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fillStyle = col.sclera; g.fill(); g.clip();
+  // pupilla del servo
+  const off = R * 0.48, px = cx + ax * off, py = cy - ay * off;
+  g.beginPath(); g.arc(px, py, R * 0.30, 0, Math.PI * 2); g.fillStyle = col.iris; g.fill();
+  g.beginPath(); g.arc(px, py, R * 0.13, 0, Math.PI * 2); g.fillStyle = "#140808"; g.fill();
+  g.beginPath(); g.arc(px - R * 0.08, py - R * 0.09, R * 0.05, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.8)"; g.fill();
+  // comando (tratteggiato)
+  g.setLineDash([4, 4]); g.lineWidth = 1.5; g.strokeStyle = col.ghost;
+  g.beginPath(); g.arc(cx + gx * off, cy - gy * off, R * 0.30, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  // palpebre: 0 chiuse, 1 aperte; la superiore copre di piu'
+  const open = clamp(lid, 0, 1.1);
+  const upEdge = cy - R * 1.05 * open + R * 0.02, loEdge = cy + R * 0.85 * open;
+  g.fillStyle = col.lid;
+  g.beginPath(); g.moveTo(cx - R - 2, cy - R - 2); g.lineTo(cx + R + 2, cy - R - 2); g.lineTo(cx + R + 2, upEdge);
+  g.quadraticCurveTo(cx, upEdge + R * 0.35 * open, cx - R - 2, upEdge); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(cx - R - 2, cy + R + 2); g.lineTo(cx + R + 2, cy + R + 2); g.lineTo(cx + R + 2, loEdge);
+  g.quadraticCurveTo(cx, loEdge - R * 0.25 * open, cx - R - 2, loEdge); g.closePath(); g.fill();
+  g.restore();
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.lineWidth = 3; g.strokeStyle = col.skin2; g.stroke();
+}
+
+function drawScene() {
+  const [g, W, H] = fit(scene);
+  g.clearRect(0, 0, W, H);
+  const cx = W / 2, s = Math.min(W / 640, H / 480);
+  const a = S.act, c = S.cmd;
+  const ax = degAxis(cal.X, a.x), ay = degAxis(cal.Y, a.y), gx = degAxis(cal.X, c.x), gy = degAxis(cal.Y, c.y);
+  const lidL = degLid(cal.L, a.l), lidR = degLid(cal.R, a.r);
+  const jawOpen = clamp((a.j - C.JAW_CLOSED) / (C.JAW_OPEN - C.JAW_CLOSED), -0.1, 1.2);
+  // mandibola (dietro al cranio): scende e ruota
+  const jy = 300 * s + jawOpen * 70 * s;
+  g.save(); g.translate(cx, jy);
+  g.fillStyle = col.skin2;
+  g.beginPath(); g.moveTo(-170 * s, -10 * s); g.quadraticCurveTo(-160 * s, 120 * s, 0, 140 * s); g.quadraticCurveTo(160 * s, 120 * s, 170 * s, -10 * s); g.closePath(); g.fill();
+  g.fillStyle = col.sclera;
+  for (let i = -5; i <= 5; i++) { const x = i * 26 * s; g.beginPath(); g.moveTo(x - 10 * s, -8 * s); g.lineTo(x + 10 * s, -8 * s); g.lineTo(x, -34 * s); g.closePath(); g.fill(); }
+  g.restore();
+  // bocca (interno scuro) visibile quando aperta
+  g.fillStyle = "#120c0c";
+  g.beginPath(); g.ellipse(cx, 300 * s, 150 * s, Math.max(1, jawOpen * 40 * s), 0, 0, Math.PI * 2); g.fill();
+  // cranio
+  g.fillStyle = col.skin;
+  g.beginPath(); g.moveTo(cx - 230 * s, 300 * s); g.quadraticCurveTo(cx - 250 * s, 40 * s, cx, 30 * s); g.quadraticCurveTo(cx + 250 * s, 40 * s, cx + 230 * s, 300 * s);
+  g.quadraticCurveTo(cx, 280 * s, cx - 230 * s, 300 * s); g.closePath(); g.fill();
+  // denti superiori
+  g.fillStyle = col.sclera;
+  for (let i = -5; i <= 5; i++) { const x = cx + i * 26 * s; g.beginPath(); g.moveTo(x - 10 * s, 288 * s); g.lineTo(x + 10 * s, 288 * s); g.lineTo(x, 316 * s); g.closePath(); g.fill(); }
+  // occhi: sinistro di chi guarda = palpebra sx (canale 10)
+  const R = 66 * s, ey = 170 * s;
+  drawEye(g, cx - 105 * s, ey, R, ax, ay, gx, gy, lidL);
+  drawEye(g, cx + 105 * s, ey, R, ax, ay, gx, gy, lidR);
+  // didascalia stato
+  g.fillStyle = col.muted; g.font = `500 ${Math.max(11, 12 * s)}px ${css("--font-mono")}`; g.textAlign = "left";
+  const tag = S.tremN ? "TREMITO" : (S.scattiN ? "SCATTI" : (S.blinkPhase ? "BATTITO" : (S.jawBusy ? "MANDIBOLA: " + JAW_NAMES[S.jawAct].toUpperCase() : "")));
+  if (tag) { g.fillStyle = col.accent2; g.fillText(tag, 14, H - 14); }
+}
+
+const trail = [];
+function drawMap() {
+  const [g, W] = fit(map); const H = W;
+  g.clearRect(0, 0, W, H);
+  const pad = 22, sz = W - pad * 2, X = v => pad + (v + 1) / 2 * sz, Y = v => pad + (1 - (v + 1) / 2) * sz;
+  g.strokeStyle = col.line; g.lineWidth = 1; g.strokeRect(pad, pad, sz, sz);
+  g.beginPath(); g.moveTo(X(0), pad); g.lineTo(X(0), pad + sz); g.moveTo(pad, Y(0)); g.lineTo(pad + sz, Y(0)); g.setLineDash([2, 4]); g.stroke(); g.setLineDash([]);
+  if (cornerOn) {   // zona permessa
+    const u = C.CORNER_SUM, d = C.CORNER_SUM_DOWN;
+    g.beginPath();
+    g.moveTo(X(-(u - 1)), Y(1)); g.lineTo(X(u - 1), Y(1)); g.lineTo(X(1), Y(u - 1)); g.lineTo(X(1), Y(0));
+    g.lineTo(X(1), Y(-(d - 1))); g.lineTo(X(d - 1), Y(-1)); g.lineTo(X(-(d - 1)), Y(-1)); g.lineTo(X(-1), Y(-(d - 1)));
+    g.lineTo(X(-1), Y(u - 1)); g.closePath();
+    g.fillStyle = col.accent; g.globalAlpha = 0.08; g.fill(); g.globalAlpha = 1; g.strokeStyle = col.accent; g.lineWidth = 1.2; g.stroke();
+  }
+  // scia (servo)
+  for (let i = 1; i < trail.length; i++) {
+    const p = trail[i - 1], q = trail[i]; g.globalAlpha = i / trail.length * 0.8;
+    g.strokeStyle = col.accent; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke();
+  }
+  g.globalAlpha = 1;
+  const ax = degAxis(cal.X, S.act.x), ay = degAxis(cal.Y, S.act.y);
+  g.setLineDash([3, 3]); g.strokeStyle = col.ghost; g.beginPath(); g.arc(X(S.cx), Y(S.cy), 7, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  g.fillStyle = col.accent; g.beginPath(); g.arc(X(ax), Y(ay), 5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = col.muted; g.font = `11px ${css("--font-mono")}`; g.textAlign = "center";
+  g.fillText("su", X(0), 14); g.fillText("giù", X(0), H - 6);
+  g.textAlign = "left"; g.fillText("sx", 2, Y(0) - 4); g.textAlign = "right"; g.fillText("dx", W - 2, Y(0) - 4);
+}
+
+const hist = [];
+function drawStrip() {
+  const [g, W, H] = fit(strip); g.clearRect(0, 0, W, H);
+  const Y = v => 8 + (1 - (v + 1) / 2) * (H - 16), span = 6000, t1 = S.now, X = t => W - (t1 - t) / span * W;
+  g.strokeStyle = col.line; g.lineWidth = 1;
+  for (const v of [-1, 0, 1]) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.setLineDash(v ? [] : [2, 4]); g.stroke(); }
+  g.setLineDash([]);
+  for (let s = Math.ceil((t1 - span) / 1000) * 1000; s <= t1; s += 1000) { g.beginPath(); g.moveTo(X(s), 0); g.lineTo(X(s), H); g.globalAlpha = .4; g.stroke(); g.globalAlpha = 1; }
+  const line = (key, color, dash) => {
+    g.strokeStyle = color; g.lineWidth = dash ? 1.2 : 2; g.setLineDash(dash ? [4, 3] : []); g.beginPath();
+    hist.forEach((h, i) => { const x = X(h.t), y = Y(h[key]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+  };
+  line("cx", col.accent, true); line("cy", col.accent2, true); line("ax", col.accent, false); line("ay", col.accent2, false);
+  g.setLineDash([]);
+}
+
+// ---------- pannello servo ----------
+const servoEl = document.getElementById("servos");
+const SERVO_ROWS = [["x", "X  (can. 4)"], ["y", "Y  (can. 6)"], ["l", "palp. sx (10)"], ["r", "palp. dx (11)"], ["j", "mandib. (0)"]];
+servoEl.innerHTML = SERVO_ROWS.map(([k, n]) => `<div class="srow"><span>${n}</span><div class="track"><i class="cmd" id="c_${k}"></i><i class="act" id="a_${k}"></i></div><span id="v_${k}">–</span></div>`).join("");
+function rangeOf(k) {
+  if (k === "x") return [Math.min(...cal.X), Math.max(...cal.X)];
+  if (k === "y") return [Math.min(...cal.Y), Math.max(...cal.Y)];
+  if (k === "l") return [Math.min(...cal.L), Math.max(...cal.L)];
+  if (k === "r") return [Math.min(...cal.R), Math.max(...cal.R)];
+  return [C.JAW_CLOSED, C.JAW_OPEN];
+}
+function drawServos() {
+  for (const [k] of SERVO_ROWS) {
+    const [lo, hi] = rangeOf(k), p = v => clamp((v - lo) / (hi - lo), 0, 1) * 100;
+    document.getElementById("c_" + k).style.left = `calc(${p(S.cmd[k])}% - 1.5px)`;
+    document.getElementById("a_" + k).style.left = `calc(${p(S.act[k])}% - 1.5px)`;
+    document.getElementById("v_" + k).textContent = S.act[k].toFixed(1) + "°";
+  }
+}
+
+// ================= ciclo =================
+let speed = 1, paused = false, last = performance.now(), acc = 0, histAcc = 0;
+function frame(t) {
+  const real = Math.min(100, t - last); last = t;
+  if (!paused) {
+    acc += real * speed;
+    while (acc >= 10) { acc -= 10; S.now += 10; step(S.now); servoFollow(10); histAcc += 10;
+      if (histAcc >= 20) { histAcc = 0;
+        const ax = degAxis(cal.X, S.act.x), ay = degAxis(cal.Y, S.act.y);
+        hist.push({ t: S.now, ax, ay, cx: S.cx, cy: S.cy }); while (hist.length && hist[0].t < S.now - 6200) hist.shift();
+        trail.push([ax, ay]); if (trail.length > 140) trail.shift(); } }
+  }
+  drawScene(); drawMap(); drawStrip(); drawServos();
+  document.getElementById("xyVal").textContent = `X ${S.cx >= 0 ? "+" : ""}${S.cx.toFixed(2)} · Y ${S.cy >= 0 ? "+" : ""}${S.cy.toFixed(2)}`;
+  document.getElementById("clock").textContent = (S.now / 1000).toFixed(1) + " s";
+  requestAnimationFrame(frame);
+}
+
+// ================= interfaccia =================
+const $ = id => document.getElementById(id);
+function configure() {
+  const sk = $("sketch").value, te = $("testa").value;
+  C = { ...BASE, ...SKETCH[sk] }; cal = CAL[te];
+  document.querySelectorAll(".mostro-only").forEach(b => b.hidden = !C.MOSTRO);
+  $("subtitle").textContent = `Testa ${te} · EyeD85_${sk} · stessa logica del firmware sull'ESP32`;
+  hist.length = 0; trail.length = 0; logEl.innerHTML = "";
+  resetState(); log(`EyeD85_${sk}  testa ${te}  umore=${MOODS[S.mood].name}`);
+  syncUi();
+}
+function syncUi() {
+  $("modeTag").textContent = S.mode === "hold" ? "posa ferma ('r' per ripartire)" : "movimento casuale";
+  $("mood").textContent = MOODS[S.mood].name;
+  $("pause").classList.toggle("on", paused);
+}
+$("sketch").onchange = configure; $("testa").onchange = configure;
+$("speed").onchange = e => speed = +e.target.value;
+$("pause").onclick = () => { paused = !paused; syncUi(); };
+$("servoSpeed").oninput = e => { eyeSpeed = +e.target.value; $("servoSpeedVal").textContent = eyeSpeed + " °/s"; };
+$("corner").onchange = e => { cornerOn = e.target.checked; log(cornerOn ? "angoli tagliati: accesi" : "angoli tagliati: spenti (come prima)"); };
+document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => command(b.dataset.cmd));
+const kp = $("keypad");
+for (const n of [7, 8, 9, 4, 5, 6, 1, 2, 3]) { const b = document.createElement("button"); b.type = "button"; b.textContent = n;
+  b.title = "Posa ferma " + POSE[n - 1]; b.onclick = () => command(String(n)); kp.append(b); }
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === " ") { e.preventDefault(); paused = !paused; syncUi(); return; }
+  if ("123456789crbwmntk".includes(e.key)) command(e.key);
+});
+readColors();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+configure();
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
