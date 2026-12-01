@@ -56,10 +56,12 @@ Quelli di `EyeD85_random` (`c`, `1`–`9`, `r`, `b`, `w`, `s`) più:
 
 ## Regolazioni (`config.h`)
 - `TESTA` — 1 o 2: sceglie la taratura `CAL_*` della testa su cui si carica (la Y è la stessa, 10‑45‑80);
-- `CORNER_SUM` / `CORNER_SUM_DOWN` — angoli tagliati: negli angoli in alto/in basso |X| + |Y| non supera
-  questo valore (X e Y ridotti insieme), altrimenti il tirante delle palpebre sbatte contro quello nero
-  dell'asse X; provati sulla testa 1: 1.25 in alto, 1.10 in basso. `CORNER_LID_MAX` = apertura massima
-  delle palpebre vicino agli angoli, `CORNER_CUT = false` spegne tutto;
+- `LID_GUARD_MAP` — guardia palpebre: apertura massima delle palpebre senza collisioni per ogni posizione
+  di X e Y (gradi dal centro), misurata sul [simulatore 3D](../../docs/simulatore/README.md). Con X verso un
+  lato o la pupilla in basso le palpebre si abbassano quanto basta perché il loro tirante non sbatta contro
+  quello nero dell'asse X; si abbassano già quando lo sguardo parte, prima che l'occhio arrivi. Gli occhi
+  usano tutta la corsa, tranne gli angoli in basso dove si riavvicinano un po' al centro
+  (`LID_GUARD_MIN_OPEN`). `LID_GUARD_MARGIN` = margine di sicurezza, `LID_GUARD = false` spegne tutto;
 - `CAL_JAW`, `JAW_DEG_SPAN` — taratura e versione del servo;
 - `JAW_EVENT_MIN_MS` / `JAW_EVENT_MAX_MS` — quanto spesso si muove;
 - `JAW_FULL_MS` — aumentarlo (es. 300) se nei morsi la mandibola non arriva in fondo (pezzi pesanti);

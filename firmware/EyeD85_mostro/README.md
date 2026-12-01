@@ -1,7 +1,7 @@
 # EyeD85_mostro — occhi D85 + mandibola, movimenti mostruosi (ESP32/ESP8266 + PCA9685)
 
 Uguale a [`EyeD85_mandibola`](../EyeD85_mandibola/README.md): stessi collegamenti, stessa taratura (`TESTA`
-in `config.h`), stessi angoli tagliati, stessa mandibola e stessi comandi. Cambia il carattere degli occhi:
+in `config.h`), stessa guardia palpebre (`LID_GUARD_*`), stessa mandibola e stessi comandi. Cambia il carattere degli occhi:
 
 - **pochi battiti di ciglia**: uno ogni 3.5–9 s, raramente doppi o occhiolini;
 - **tremito**: ogni 3–10 s, durante una fissazione, la X oscilla veloce sinistra/destra di poco

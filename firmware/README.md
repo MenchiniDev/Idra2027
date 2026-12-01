@@ -6,6 +6,7 @@
 | `EyeD85_mandibola/` | come sopra + **servo mandibola DS3225 sul canale 0** | come `EyeD85_random` più la **mandibola** che si muove a caso (morsi, ruggiti, sbadigli, borbottii, scatti); taratura `m45`, demo `n`; umore fisso o a caso con `FIXED_MOOD` in `config.h`; dettagli nel suo `README.md` |
 | `EyeD85_mostro/` | come `EyeD85_mandibola` | stessa testa con **movimenti mostruosi**: pochi battiti, tremiti veloci sinistra/destra della X, scatti da un lato all'altro (`t`, `k`); dettagli nel suo `README.md` |
 | `EyeD85_calmo/` | come `EyeD85_mandibola` | stessa testa con **personalità calma**: movimenti lenti e rilassati ma larghi su tutta la corsa, umori calmo/curioso/sognante/assonnato; dettagli nel suo `README.md` |
+| `EyeD85_singolo/` | NodeMCU ESP8266 + PCA9685, X 4, Y 6, palpebre 10 | testa a **occhio singolo**, senza mandibola: carattere "sentinella" che usa soprattutto la Y (squadrare `q`, sguardo dal basso `g`); dettagli nel suo `README.md` |
 | `EyeD85_taratura/` | ESP32 o ESP8266 + PCA9685 | **taratura dei fine corsa a squadrette montate** (X, Y, palpebre, mandibola), prova dinamica `v`/`k`, `p` stampa le righe `CAL_*`; `taratura_guidata.ps1` = taratura passo passo Y → X → palpebre dal PC |
 | `EyeD85_zero/` | come sopra | tutti i servo a 90° per montare le squadrette; taratura via seriale (`p` stampa le righe `CAL_*` per `config.h`) |
 | `EyeNode_random/` | Arduino Nano sulla scheda EyeNode | movimento casuale, uno sketch per tutte le teste (descritto qui sotto) |

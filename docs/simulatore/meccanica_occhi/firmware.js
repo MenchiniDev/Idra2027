@@ -6,7 +6,10 @@ const CAL = {
 };
 const BASE = {
   RANGE_X: 1, RANGE_Y: 1, EXTREME_PROB: 0.40,
-  CORNER_SUM: 1.25, CORNER_SUM_DOWN: 1.10, CORNER_LID_MAX: 0.80,
+  LID_GUARD_MARGIN: 0.05, LID_GUARD_MIN_OPEN: 0.10,
+  LID_GUARD_MAP: [[88,88,88,88,88,88],[100,100,100,100,100,88],[100,100,100,100,97,75],[100,100,100,100,86,64],
+    [100,100,100,92,75,53],[100,98,91,81,64,42],[92,86,80,69,52,30],[80,75,69,58,41,19],[69,64,58,47,30,6],
+    [58,53,45,36,17,-4],[47,41,34,23,5,-12]],
   LID_OPEN_REST: 0.95, LID_LOOK_DOWN: 0.50, LID_LOOK_UP: 0.10, LID_REST_MIN: 0.30,
   FIX_MIN_MS: 250, FIX_MAX_MS: 1600, SACCADE_BASE_MS: 120, SACCADE_PER_UNIT: 180,
   NEW_POINT_PROB: 0.80, GLANCE_PROB: 0.10,
@@ -164,22 +167,31 @@ function pickGaze(now) {
   if (dist > 0.6 && !glance && !roar && chance(C.BLINK_AFTER_BIG)) startBlink(now, true, 3);
 }
 
-// ---------- angoli tagliati + uscita ----------
-function cornerClip(x, y) {
+// ---------- guardia palpebre + uscita ----------
+function lidGuardAt(x, y) {   // apertura massima palpebre senza collisioni (tabella LID_GUARD_MAP)
+  if (!cornerOn) return 1;
+  const M = C.LID_GUARD_MAP, dx = Math.abs(axisDeg(cal.X, x) - cal.X[1]), dy = (axisDeg(cal.Y, y) - cal.Y[1]) * (cal.Y[2] >= cal.Y[1] ? 1 : -1);
+  const c = clamp(dx / 10, 0, 5), r = clamp((35 - dy) / 7, 0, 10), c0 = c >= 5 ? 4 : Math.floor(c), r0 = r >= 10 ? 9 : Math.floor(r);
+  const fc = c - c0, fr = r - r0;
+  const a = M[r0][c0] + (M[r0][c0 + 1] - M[r0][c0]) * fc, b = M[r0 + 1][c0] + (M[r0 + 1][c0 + 1] - M[r0 + 1][c0]) * fc;
+  const v = (a + (b - a) * fr) / 100;
+  return v >= 0.999 ? 1 : v - C.LID_GUARD_MARGIN;
+}
+function guardClip(x, y) {
   x = clamp(x, -1, 1); y = clamp(y, -1, 1);
-  if (!cornerOn) return [x, y];
-  const lim = y < 0 ? C.CORNER_SUM_DOWN : C.CORNER_SUM; const s = Math.abs(x) + Math.abs(y);
-  if (s > lim) { const k = lim / s; x *= k; y *= k; }
-  return [x, y];
+  if (lidGuardAt(x, y) >= C.LID_GUARD_MIN_OPEN) return [x, y];
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; if (lidGuardAt(x * m, y * m) >= C.LID_GUARD_MIN_OPEN) lo = m; else hi = m; }
+  return [x * lo, y * lo];
 }
-function cornerT(x, y) {
-  const lim = y < 0 ? C.CORNER_SUM_DOWN : C.CORNER_SUM;
-  if (!cornerOn || lim <= 1) return 0;
-  return clamp((Math.abs(x) + Math.abs(y) - 1) / (lim - 1), 0, 1);
-}
-function degreesFor(x, y, l, r, jd) {
-  [x, y] = cornerClip(x, y);
-  const lidMax = 1 - (1 - C.CORNER_LID_MAX) * cornerT(x, y);
+const cornerClip = guardClip;
+function degreesFor(x, y, l, r, jd, ax = x, ay = y) {
+  [x, y] = guardClip(x, y); [ax, ay] = guardClip(ax, ay);
+  let lidMax = Math.min(lidGuardAt(x, y), lidGuardAt(ax, ay));
+  if (C.MOSTRO && S.tremN) {
+    const p = guardClip(S.gazeX.cur + S.tremAmp, S.gazeY.cur), m = guardClip(S.gazeX.cur - S.tremAmp, S.gazeY.cur);
+    lidMax = Math.min(lidMax, lidGuardAt(...p), lidGuardAt(...m));
+  }
   l = Math.min(l, lidMax); r = Math.min(r, lidMax);
   S.cx = x; S.cy = y;
   return { x: clamp(axisDeg(cal.X, x), 0, 180), y: clamp(axisDeg(cal.Y, y), 0, 180),
@@ -249,7 +261,7 @@ function step(now) {
   updateBlink(now);
   const lidL = (S.blinkPhase && (S.blinkMask & 1)) ? S.lid.cur : S.lidLevel;
   const lidR = (S.blinkPhase && (S.blinkMask & 2)) ? S.lid.cur : S.lidLevel;
-  S.cmd = degreesFor(S.gazeX.cur + S.microX + S.tremX, S.gazeY.cur + S.microY, lidL, lidR, jawDeg(S.jaw.cur));
+  S.cmd = degreesFor(S.gazeX.cur + S.microX + S.tremX, S.gazeY.cur + S.microY, lidL, lidR, jawDeg(S.jaw.cur), S.gazeX.to, S.gazeY.to);
 }
 
 // ---------- servo simulati (velocita' massima) ----------

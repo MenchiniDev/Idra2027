@@ -84,21 +84,37 @@ const float RANGE_Y = 1.00f;
 const float EXTREME_PROB = 0.40f;    // prob. di guardare verso un bordo o un angolo
 
 // ---------------------------------------------------------------------
-//  Angoli tagliati (29/11/2026): con X e Y entrambi verso un estremo (i 4
-//  angoli: su/giu' + sinistra/destra) il tirante delle palpebre arretra e
-//  sbatte contro il tirante nero dell'asse X (conta soprattutto X).
-//  Limite a diagonale: |X| + |Y| <= CORNER_SUM; se lo sguardo va oltre,
-//  X e Y vengono ridotti INSIEME (in proporzione) fino alla diagonale.
-//    1.00 = rombo (agli estremi solo un asse alla volta), 2.00 = nessun taglio;
-//    con 1.25: X tutta a lato -> |Y| max 0.25, Y tutta su/giu' -> |X| max 0.25,
-//    a 45 gradi entrambi 0.625. Se picchia ancora: abbassare (1.15).
-//  Le palpebre si aprono al massimo fino a CORNER_LID_MAX vicino alla diagonale.
-//  CORNER_CUT = false spegne tutto.
+//  Guardia palpebre (29/11/2026), misurata sul simulatore 3D dell'assieme
+//  (docs/simulatore/): con X verso un lato o la pupilla in basso, le palpebre
+//  APERTE arretrano e il loro tirante sbatte contro il tirante nero di X.
+//  Invece di tagliare il movimento degli occhi si limita l'apertura delle
+//  palpebre: LID_GUARD_MAP = apertura massima (%) senza collisioni, per
+//  gradi del servo dal centro (vale per tutte e due le teste).
+//  Righe: Y da +35 (su) a -35 (giu') gradi, passo 7.
+//  Colonne: |X| da 0 a 50 gradi (sinistra o destra), passo 10.
+//  Negativo = picchia anche a palpebre chiuse: li' gli occhi vengono
+//  riavvicinati al centro (solo negli angoli in basso).
+//  LID_GUARD_MARGIN = margine tolto ai valori misurati (stampe, giochi);
+//  LID_GUARD_MIN_OPEN = sotto questa apertura gli occhi non ci vanno
+//  (sennò sembrerebbero chiusi). LID_GUARD = false spegne tutto.
 // ---------------------------------------------------------------------
-const bool  CORNER_CUT     = true;
-const float CORNER_SUM     = 1.25f;  // |X| + |Y| massima negli angoli in ALTO
-const float CORNER_SUM_DOWN = 1.10f; // |X| + |Y| massima negli angoli in BASSO (pupilla giu': picchia di piu')
-const float CORNER_LID_MAX = 0.80f;  // apertura massima palpebre sulla diagonale
+const bool   LID_GUARD          = true;
+const float  LID_GUARD_MARGIN   = 0.05f;
+const float  LID_GUARD_MIN_OPEN = 0.10f;
+const int8_t LID_GUARD_MAP[11][6] = {
+  //  0   10   20   30   40   50   |X| gradi
+  {  88,  88,  88,  88,  88,  88 },   // Y +35 (tutto su: palpebra inferiore contro il telaio X)
+  { 100, 100, 100, 100, 100,  88 },   //   +28
+  { 100, 100, 100, 100,  97,  75 },   //   +21
+  { 100, 100, 100, 100,  86,  64 },   //   +14
+  { 100, 100, 100,  92,  75,  53 },   //    +7
+  { 100,  98,  91,  81,  64,  42 },   //     0
+  {  92,  86,  80,  69,  52,  30 },   //    -7
+  {  80,  75,  69,  58,  41,  19 },   //   -14
+  {  69,  64,  58,  47,  30,   6 },   //   -21
+  {  58,  53,  45,  36,  17,  -4 },   //   -28
+  {  47,  41,  34,  23,   5, -12 },   // Y -35 (tutto giu')
+};
 
 // Palpebre a riposo e come seguono lo sguardo su/giu'
 const float LID_OPEN_REST = 0.95f;   // apertura normale (occhi sgranati)

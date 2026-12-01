@@ -106,7 +106,7 @@ td:last-child { text-align: right; }
           <input type="range" id="servoSpeed" min="120" max="900" step="10" value="420" aria-label="Velocità massima dei servo degli occhi">
           <span class="val" id="servoSpeedVal">420 °/s</span>
         </div>
-        <div class="row"><label class="chk"><input type="checkbox" id="corner" checked> angoli tagliati</label></div>
+        <div class="row"><label class="chk"><input type="checkbox" id="corner" checked> guardia palpebre</label></div>
         <div class="row" style="margin-top:12px">
           <button type="button" data-cmd="t" class="mostro-only">Tremito<kbd>t</kbd></button>
           <button type="button" data-cmd="k" class="mostro-only">Scatti<kbd>k</kbd></button>
@@ -348,6 +348,7 @@ function checkCollisions() {
   $("colList").innerHTML = now.size
     ? [...now].map(([k, d]) => { const [x, y] = k.split("|"); return `<li>${NICE(x)} ↔ ${NICE(y)}: ${d.toFixed(1)} mm</li>`; }).join("")
     : '<li class="none">Nessun pezzo si compenetra.</li>';
+  return now;
 }
 load().catch(e => { $("loading").textContent = "Non riesco a caricare i pezzi: " + e.message; });
 
@@ -424,7 +425,7 @@ $("speed").onchange = e => speed = +e.target.value;
 const togglePause = () => { paused = !paused; $("pause").classList.toggle("on", paused); };
 $("pause").onclick = togglePause;
 $("servoSpeed").oninput = e => { eyeSpeed = +e.target.value; $("servoSpeedVal").textContent = eyeSpeed + " °/s"; };
-$("corner").onchange = e => { cornerOn = e.target.checked; log(cornerOn ? "angoli tagliati: accesi" : "angoli tagliati: spenti"); };
+$("corner").onchange = e => { cornerOn = e.target.checked; log(cornerOn ? "guardia palpebre: accesa" : "guardia palpebre: spenta"); };
 document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => command(b.dataset.cmd));
 for (const n of [7, 8, 9, 4, 5, 6, 1, 2, 3]) { const b = document.createElement("button"); b.type = "button"; b.textContent = n;
   b.title = "Posa ferma " + POSE[n - 1]; b.onclick = () => command(String(n)); $("keypad").append(b); }
@@ -457,7 +458,12 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.bancoDebug = { command, pose, checkCollisions, pairs: () => pairs.length };   // per provare dalla console
+window.bancoDebug = { command, pose, checkCollisions, pairs: () => pairs.length,
+  setPairs(f) { const all = pairs.all || pairs; pairs = all.filter(f); pairs.all = all; return pairs.length; },
+  setPaused(v) { paused = v; },
+  probe(xd, yd, lf, rf = lf) {   // posa ferma in gradi servo + frazione palpebre -> collisioni {coppia: mm}
+    paused = true; S.act.x = xd; S.act.y = yd; S.act.l = lidDeg(cal.L, lf); S.act.r = lidDeg(cal.R, rf); pose();
+    const out = {}; for (const [k, d] of checkCollisions()) out[k] = +d.toFixed(1); return out; } };   // per provare dalla console
 })();
 </script>
 </body></html>

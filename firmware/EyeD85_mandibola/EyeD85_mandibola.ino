@@ -291,26 +291,38 @@ void pickGaze(uint32_t now) {
   if (dist > 0.6f && !glance && !roaring && chance(BLINK_AFTER_BIG)) startBlink(now, true, LID_BOTH);
 }
 
-// Angoli tagliati (config.h, CORNER_*): |X| + |Y| <= CORNER_SUM, riducendo X e Y insieme
-static void cornerClip(float &x, float &y) {
+// Guardia palpebre (config.h, LID_GUARD_*): apertura massima delle palpebre senza collisioni
+// nel punto (x, y), dalla tabella misurata sul simulatore 3D (interpolata)
+static float lidGuardAt(float x, float y) {
+  if (!LID_GUARD) return 1.0f;
+  float dx = fabsf(axisDeg(CAL_X, x) - CAL_X.mid);
+  float dy = (axisDeg(CAL_Y, y) - CAL_Y.mid) * (CAL_Y.pos >= CAL_Y.mid ? 1.0f : -1.0f);
+  float c = clampf(dx / 10.0f, 0.0f, 5.0f), r = clampf((35.0f - dy) / 7.0f, 0.0f, 10.0f);
+  int c0 = c >= 5.0f ? 4 : (int)c, r0 = r >= 10.0f ? 9 : (int)r;
+  float fc = c - c0, fr = r - r0;
+  float a = LID_GUARD_MAP[r0][c0] + (LID_GUARD_MAP[r0][c0 + 1] - LID_GUARD_MAP[r0][c0]) * fc;
+  float b = LID_GUARD_MAP[r0 + 1][c0] + (LID_GUARD_MAP[r0 + 1][c0 + 1] - LID_GUARD_MAP[r0 + 1][c0]) * fc;
+  float v = (a + (b - a) * fr) / 100.0f;
+  return v >= 0.999f ? 1.0f : v - LID_GUARD_MARGIN;
+}
+// dove le palpebre dovrebbero stare quasi chiuse (angoli in basso) gli occhi si riavvicinano al centro
+static void guardClip(float &x, float &y) {
   x = clampf(x, -1.0f, 1.0f);
   y = clampf(y, -1.0f, 1.0f);
-  if (!CORNER_CUT) return;
-  float lim = y < 0 ? CORNER_SUM_DOWN : CORNER_SUM;
-  float s = fabsf(x) + fabsf(y);
-  if (s > lim) { float k = lim / s; x *= k; y *= k; }
-}
-// quanto lo sguardo e' vicino alla diagonale: 0 sugli assi (|X|+|Y| <= 1), 1 sulla diagonale
-static float cornerT(float x, float y) {
-  float lim = y < 0 ? CORNER_SUM_DOWN : CORNER_SUM;
-  if (!CORNER_CUT || lim <= 1.0f) return 0.0f;
-  return clampf((fabsf(x) + fabsf(y) - 1.0f) / (lim - 1.0f), 0.0f, 1.0f);
+  if (lidGuardAt(x, y) >= LID_GUARD_MIN_OPEN) return;
+  float lo = 0.0f, hi = 1.0f;
+  for (uint8_t i = 0; i < 10; i++) {
+    float m = (lo + hi) * 0.5f;
+    if (lidGuardAt(x * m, y * m) >= LID_GUARD_MIN_OPEN) lo = m; else hi = m;
+  }
+  x *= lo; y *= lo;
 }
 
-void writeServos(float x, float y, float lidL, float lidR) {
-  cornerClip(x, y);
-  // palpebre: nell'angolo non si aprono del tutto (il loro tirante arretra verso quello di X)
-  float lidMax = 1.0f - (1.0f - CORNER_LID_MAX) * cornerT(x, y);
+// (ax, ay) = dove sta andando lo sguardo: le palpebre si abbassano gia' prima che l'occhio ci arrivi
+void writeServos(float x, float y, float lidL, float lidR, float ax, float ay) {
+  guardClip(x, y);
+  guardClip(ax, ay);
+  float lidMax = fminf(lidGuardAt(x, y), lidGuardAt(ax, ay));
   lidL = fminf(lidL, lidMax);
   lidR = fminf(lidR, lidMax);
   outX.write(axisDeg(CAL_X, x));
@@ -434,7 +446,7 @@ void updateJaw(uint32_t now) {
 }
 
 void update(uint32_t now) {
-  if (mode == MODE_HOLD) { writeServos(holdX, holdY, 1.0f, 1.0f); outJaw.write(jawClampDeg(holdJawDeg)); return; }
+  if (mode == MODE_HOLD) { writeServos(holdX, holdY, 1.0f, 1.0f, holdX, holdY); outJaw.write(jawClampDeg(holdJawDeg)); return; }
   if ((int32_t)(now - nextMoodAt) >= 0) pickMood(now);
 
   if (gazeX.done(now) && (int32_t)(now - nextGazeAt) >= 0) pickGaze(now);
@@ -458,7 +470,7 @@ void update(uint32_t now) {
 
   float lidL = (blinkPhase && (blinkMask & LID_L)) ? lid.cur : lidLevel;
   float lidR = (blinkPhase && (blinkMask & LID_R)) ? lid.cur : lidLevel;
-  writeServos(gazeX.cur + microX, gazeY.cur + microY, lidL, lidR);
+  writeServos(gazeX.cur + microX, gazeY.cur + microY, lidL, lidR, gazeX.to, gazeY.to);
 }
 
 // Posizione iniziale, un servo alla volta (meno spunto sull'alimentazione)
@@ -518,7 +530,7 @@ void handleSerial(uint32_t now) {
                                           "in alto a sinistra", "in alto", "in alto a destra" };
       Serial.print(F("FERMO ")); Serial.print(POSE[k]);
       float px = holdX, py = holdY;
-      cornerClip(px, py);
+      guardClip(px, py);
       Serial.print(F(" (di chi guarda): X=")); Serial.print(axisDeg(CAL_X, px), 1);
       Serial.print(F(" Y=")); Serial.print(axisDeg(CAL_Y, py), 1);
       Serial.println(F(" gradi, palpebre aperte; 'r' per ripartire"));
