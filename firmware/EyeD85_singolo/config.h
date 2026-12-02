@@ -63,7 +63,10 @@ const float   US_0 = 544.0f, US_180 = 2400.0f;                    // gradi -> mi
 //        Y presa dalla testa 2 (prima 53-90-109: lo sguardo era troppo in basso)
 //    2 = testa 2: taratura del 28/11/2026
 //  3 = testa a occhio singolo (01/12/2026, taratura_guidata.ps1 su COM8)
-#define TESTA 3
+//  4 = seconda testa a occhio singolo, ESP32: ritarata il 02/12/2026 dopo il
+//      cambio di step-down ed ESP32 (taratura_guidata.ps1 su COM9; range scelti
+//      restando sotto i 100 mA; palpebra aperta a 170, a 180 spingeva troppo)
+#define TESTA 4
 struct AxisCal { float neg, mid, pos; };   // gradi a -1, 0, +1
 struct LidCal  { float closed, open; };     // gradi a 0 e 1
 #if TESTA == 3
@@ -71,6 +74,11 @@ const AxisCal CAL_X     = { 60.0f, 95.0f, 130.0f };
 const AxisCal CAL_Y     = { 0.0f, 20.0f, 40.0f };
 const LidCal  CAL_LID_L = { 105.0f, 180.0f };
 const LidCal  CAL_LID_R = { 105.0f, 180.0f };   // canale 11: nessun servo su questa testa
+#elif TESTA == 4
+const AxisCal CAL_X     = { 40.0f, 75.0f, 110.0f };
+const AxisCal CAL_Y     = { 135.0f, 157.5f, 180.0f };
+const LidCal  CAL_LID_L = { 100.0f, 170.0f };
+const LidCal  CAL_LID_R = { 100.0f, 170.0f };   // canale 11: nessun servo su questa testa
 #elif TESTA == 1
 const AxisCal CAL_X     = { 54.0f, 90.0f, 139.0f };
 const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };

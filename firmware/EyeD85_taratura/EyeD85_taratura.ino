@@ -75,10 +75,10 @@ struct Joint {
 
 // Valori di partenza = EyeD85_mandibola/config.h attuale
 Joint J[] = {
-  { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, { 20, 65, 110 }, 65,  0, 0, -1 },
-  { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, { 53, 90, 109 }, 90,  0, 0, -1 },
+  { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, { 40, 80, 120 }, 80,  0, 0, -1 },
+  { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, { 10, 45,  80 }, 45,  0, 0, -1 },
   { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, { 90, 90, 170 }, 170, 0, 0, -1 },
-  { "palpebre destra",   'd', 11, LID,  544, 2400, 180, { 90, 90,  10 }, 10,  0, 0, -1 },
+  { "palpebre destra",   'd', 11, LID,  544, 2400, 180, { 80, 80,  10 }, 10,  0, 0, -1 },
   { "mandibola",         'j', 0,  JAW,  500, 2500, 180, { 10, 35,  60 }, 10,  0, 0, -1 },
 };
 const uint8_t N_JOINTS = sizeof(J) / sizeof(J[0]);

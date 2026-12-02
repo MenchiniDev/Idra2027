@@ -1,6 +1,4 @@
-﻿// Taratura guidata del 2026-12-01 (testa finale, NodeMCU ESP8266 su COM8) - da incollare in config.h
-// riunita da due giri: X e palpebra sx alle 15:42, Y alle 15:43; palpebra dx ancora da fare
-const AxisCal CAL_X     = { 60.0f, 95.0f, 130.0f };
-const AxisCal CAL_Y     = { 0.0f, 20.0f, 40.0f };
-const LidCal  CAL_LID_L = { 105.0f, 180.0f };
-// const LidCal  CAL_LID_R = { ?, ? };   // saltata in entrambi i giri
+﻿// Taratura guidata del 2026-12-02 19:03 - da incollare in config.h
+const AxisCal CAL_Y     = { 135.0f, 157.5f, 180.0f };
+const AxisCal CAL_X     = { 40.0f, 75.0f, 110.0f };
+const LidCal  CAL_LID_L = { 100.0f, 180.0f };
