@@ -47,6 +47,7 @@ incastrano nella base (2 `PivotCentral` cavi + `PivotOuter_L` e `PivotOuter_R` p
 | `Testa_3_occhio_singolo/` | **2 file `.3mf`, uno per piatto**: il resto della testa 3 (base già stampata), solo pezzi dell'occhio sinistro (+ `anteprime/`, `stl/`) |
 | `Testa_4_occhio_singolo/` | **2 file `.3mf`, uno per piatto**: il resto della testa 4, uguale alla 3 |
 | `Ultime_stampe/` | 3 file: palpebre `R` mancanti + l'ultimo occhio singolo con le basi |
+| `Palpebre_scavate/` | 2 file: palpebre con l'interno scavato (gioco col bulbo da ~1 a 2,8 mm) per le teste 2 (sx + dx) e 4 (sx) |
 | `Ganci_e_base/` | 2 file: i 4 supporti a gancio (2 cavi + 2 pieni) e la base completa con le chiavette |
 
 Ogni cartella `Piatto_<X>` ha il progetto Bambu Studio (`.3mf`), gli STL già posizionati e `piatto.png` con la

@@ -1,0 +1,20 @@
+{
+ "testa": "Palpebre",
+ "file_piatti": true,
+ "cartella_pezzi": "../pezzi",
+ "piatti": [
+  {
+   "nome": "1di2_sx_testa2_e_testa4",
+   "pezzi": [
+    {"pezzo": "Palpebre_L_PIP", "rot_z": 60, "x": 3.01, "y": 3.0},
+    {"pezzo": "Palpebre_L_PIP", "rot_z": 240, "x": 33.51, "y": 82.5}
+   ]
+  },
+  {
+   "nome": "2di2_dx_testa2",
+   "pezzi": [
+    {"pezzo": "Palpebre_R_PIP", "rot_z": 120, "x": 3.0, "y": 3.0}
+   ]
+  }
+ ]
+}
