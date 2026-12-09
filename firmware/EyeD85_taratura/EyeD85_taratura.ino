@@ -73,12 +73,21 @@ struct Joint {
   int lastTicks;
 };
 
-// Valori di partenza = EyeD85_mandibola/config.h attuale
+// Valori di partenza = taratura salvata in EyeD85_mandibola/config.h della
+// testa su cui si carica: TESTA 1 o 2
+#define TESTA 1
 Joint J[] = {
+#if TESTA == 1
+  { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, { 100, 125, 150 }, 125, 0, 0, -1 },
+  { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, {  40,  60,  80 }, 60,  0, 0, -1 },
+  { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, {  60,  60, 110 }, 110, 0, 0, -1 },
+  { "palpebre destra",   'd', 11, LID,  544, 2400, 180, {  80,  80,  20 }, 20,  0, 0, -1 },
+#else
   { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, { 40, 80, 120 }, 80,  0, 0, -1 },
   { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, { 10, 45,  80 }, 45,  0, 0, -1 },
   { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, { 90, 90, 170 }, 170, 0, 0, -1 },
   { "palpebre destra",   'd', 11, LID,  544, 2400, 180, { 80, 80,  10 }, 10,  0, 0, -1 },
+#endif
   { "mandibola",         'j', 0,  JAW,  500, 2500, 180, { 10, 35,  60 }, 10,  0, 0, -1 },
 };
 const uint8_t N_JOINTS = sizeof(J) / sizeof(J[0]);

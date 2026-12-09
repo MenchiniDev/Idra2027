@@ -29,7 +29,9 @@ $p.DtrEnable = $false; $p.RtsEnable = $false; $p.NewLine = "`n"
 try { $p.Open() } catch { Write-Host "Non riesco ad aprire $Port (e' usata da un altro programma?): $($_.Exception.Message)" -ForegroundColor Red; exit 1 }
 Start-Sleep -Seconds 3
 $boot = $p.ReadExisting()
-if ($boot -notmatch 'EyeD85_taratura' ) { $p.WriteLine('?'); Start-Sleep -Milliseconds 600; $boot += $p.ReadExisting() }
+for ($i = 0; $i -lt 5 -and $boot -notmatch 'EyeD85_taratura'; $i++) {
+  $p.WriteLine('?'); Start-Sleep -Milliseconds 1000; $boot += $p.ReadExisting()
+}
 if ($boot -notmatch 'EyeD85_taratura') {
   Write-Host "Sull'ESP32 non sembra esserci EyeD85_taratura: carica prima quello sketch." -ForegroundColor Red; $p.Close(); exit 1
 }

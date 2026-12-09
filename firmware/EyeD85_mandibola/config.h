@@ -63,10 +63,11 @@ const float   US_0 = 544.0f, US_180 = 2400.0f;                    // gradi -> mi
 struct AxisCal { float neg, mid, pos; };   // gradi a -1, 0, +1
 struct LidCal  { float closed, open; };     // gradi a 0 e 1
 #if TESTA == 1
-const AxisCal CAL_X     = { 54.0f, 90.0f, 139.0f };
-const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };
-const LidCal  CAL_LID_L = { 90.0f, 170.0f };
-const LidCal  CAL_LID_R = { 90.0f, 10.0f };
+// 08/12/2026: testa 1 ritarata con taratura_guidata.ps1 (ESP32 su COM9)
+const AxisCal CAL_X     = { 100.0f, 125.0f, 150.0f };
+const AxisCal CAL_Y     = { 40.0f, 60.0f, 80.0f };
+const LidCal  CAL_LID_L = { 60.0f, 110.0f };
+const LidCal  CAL_LID_R = { 80.0f, 20.0f };   // a specchio della sinistra: si apre scendendo
 #else
 const AxisCal CAL_X     = { 40.0f, 80.0f, 120.0f };
 const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };
@@ -169,7 +170,11 @@ const uint16_t ATTACH_STEP_MS = 250;
 const uint8_t CH_JAW = 0;
 const float   JAW_US_MIN = 500.0f, JAW_US_MAX = 2500.0f, JAW_DEG_SPAN = 180.0f;
 struct JawCal { float closed, open; };     // gradi a 0 (chiusa) e 1 (tutta aperta)
+#if TESTA == 1
+const JawCal CAL_JAW = { 40.0f, 70.0f };   // 08/12/2026: tarata sul pezzo con taratura_mandibola.ps1
+#else
 const JawCal CAL_JAW = { 10.0f, 60.0f };   // 10 = chiusa (0 era troppo), 60 = aperta; da tarare sul pezzo
+#endif
 const float  JAW_MAX_TRAVEL = 90.0f;       // sicurezza: mai piu' di 90 gradi dalla chiusura (anche col comando m)
 
 // Ritmo e velocita'

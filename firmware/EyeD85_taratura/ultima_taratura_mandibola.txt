@@ -1,0 +1,2 @@
+﻿// Taratura mandibola del 2026-12-08 20:10 - da incollare in config.h
+const JawCal CAL_JAW = { 40.0f, 70.0f };
