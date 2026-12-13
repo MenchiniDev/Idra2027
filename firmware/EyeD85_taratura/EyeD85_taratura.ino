@@ -75,7 +75,7 @@ struct Joint {
 
 // Valori di partenza = taratura salvata in EyeD85_mandibola/config.h della
 // testa su cui si carica: TESTA 1 o 2
-#define TESTA 1
+#define TESTA 2
 Joint J[] = {
 #if TESTA == 1
   { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, { 100, 125, 150 }, 125, 0, 0, -1 },
