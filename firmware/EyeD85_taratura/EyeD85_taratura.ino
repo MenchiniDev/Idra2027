@@ -74,10 +74,16 @@ struct Joint {
 };
 
 // Valori di partenza = taratura salvata in EyeD85_mandibola/config.h della
-// testa su cui si carica: TESTA 1 o 2
-#define TESTA 2
+// testa su cui si carica: TESTA 1 o 2 (EyeD85_mandibola), 3 = occhio singolo
+// (EyeD85_singolo, NodeMCU su COM8; sul canale 11 non c'e' nessun servo)
+#define TESTA 3
 Joint J[] = {
-#if TESTA == 1
+#if TESTA == 3
+  { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, {  60,  95, 130 }, 95,  0, 0, -1 },
+  { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, {   0,  20,  40 }, 20,  0, 0, -1 },
+  { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, { 105, 105, 180 }, 180, 0, 0, -1 },
+  { "palpebre destra",   'd', 11, LID,  544, 2400, 180, { 105, 105, 180 }, 180, 0, 0, -1 },
+#elif TESTA == 1
   { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, { 100, 125, 150 }, 125, 0, 0, -1 },
   { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, {  40,  60,  80 }, 60,  0, 0, -1 },
   { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, {  60,  60, 110 }, 110, 0, 0, -1 },
