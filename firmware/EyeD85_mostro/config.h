@@ -62,14 +62,22 @@ const float   US_0 = 544.0f, US_180 = 2400.0f;                    // gradi -> mi
 //    1 = testa 1: X e palpebre come prima (54-90-139, sx 90->170, dx 90->10),
 //        Y presa dalla testa 2 (prima 53-90-109: lo sguardo era troppo in basso)
 //    2 = testa 2: taratura del 28/11/2026
-#define TESTA 1
+//    3 = testa 3, occhio singolo su NodeMCU (13/12/2026, come EyeD85_singolo):
+//        solo occhio sinistro, niente palpebra destra (canale 11) e niente mandibola
+//  13/12/2026: testa 1 aggiornata alla taratura dell'08/12/2026 (come EyeD85_mandibola)
+#define TESTA 3
 struct AxisCal { float neg, mid, pos; };   // gradi a -1, 0, +1
 struct LidCal  { float closed, open; };     // gradi a 0 e 1
-#if TESTA == 1
-const AxisCal CAL_X     = { 54.0f, 90.0f, 139.0f };
-const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };
-const LidCal  CAL_LID_L = { 90.0f, 170.0f };
-const LidCal  CAL_LID_R = { 90.0f, 10.0f };
+#if TESTA == 3
+const AxisCal CAL_X     = { 65.0f, 92.5f, 120.0f };
+const AxisCal CAL_Y     = { 0.0f, 20.0f, 40.0f };
+const LidCal  CAL_LID_L = { 105.0f, 180.0f };
+const LidCal  CAL_LID_R = { 105.0f, 180.0f };   // canale 11: nessun servo su questa testa
+#elif TESTA == 1
+const AxisCal CAL_X     = { 100.0f, 125.0f, 150.0f };
+const AxisCal CAL_Y     = { 40.0f, 60.0f, 80.0f };
+const LidCal  CAL_LID_L = { 60.0f, 110.0f };
+const LidCal  CAL_LID_R = { 80.0f, 20.0f };
 #else
 const AxisCal CAL_X     = { 40.0f, 80.0f, 120.0f };
 const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };
@@ -197,7 +205,11 @@ const uint16_t ATTACH_STEP_MS = 250;
 const uint8_t CH_JAW = 0;
 const float   JAW_US_MIN = 500.0f, JAW_US_MAX = 2500.0f, JAW_DEG_SPAN = 180.0f;
 struct JawCal { float closed, open; };     // gradi a 0 (chiusa) e 1 (tutta aperta)
+#if TESTA == 1
+const JawCal CAL_JAW = { 40.0f, 70.0f };   // 08/12/2026: tarata sul pezzo con taratura_mandibola.ps1
+#else
 const JawCal CAL_JAW = { 10.0f, 60.0f };   // 10 = chiusa (0 era troppo), 60 = aperta; da tarare sul pezzo
+#endif
 const float  JAW_MAX_TRAVEL = 90.0f;       // sicurezza: mai piu' di 90 gradi dalla chiusura (anche col comando m)
 
 // Ritmo e velocita'

@@ -59,7 +59,7 @@ const float   US_0 = 544.0f, US_180 = 2400.0f;                    // gradi -> mi
 //    1 = testa 1: X e palpebre come prima (54-90-139, sx 90->170, dx 90->10),
 //        Y presa dalla testa 2 (prima 53-90-109: lo sguardo era troppo in basso)
 //    2 = testa 2: taratura del 28/11/2026
-#define TESTA 1
+#define TESTA 2
 struct AxisCal { float neg, mid, pos; };   // gradi a -1, 0, +1
 struct LidCal  { float closed, open; };     // gradi a 0 e 1
 #if TESTA == 1
@@ -69,10 +69,13 @@ const AxisCal CAL_Y     = { 40.0f, 60.0f, 80.0f };
 const LidCal  CAL_LID_L = { 60.0f, 110.0f };
 const LidCal  CAL_LID_R = { 80.0f, 20.0f };   // a specchio della sinistra: si apre scendendo
 #else
-const AxisCal CAL_X     = { 40.0f, 80.0f, 120.0f };
-const AxisCal CAL_Y     = { 10.0f, 45.0f, 80.0f };
-const LidCal  CAL_LID_L = { 90.0f, 170.0f };
-const LidCal  CAL_LID_R = { 80.0f, 10.0f };
+// 19/12/2026 17:18: testa 2 ritarata con taratura_guidata.ps1 (PCA nuova, palpebre
+// rimontate); la destra salvata 0 -> 100 era al contrario: a specchio della
+// sinistra si apre scendendo (chiusa 100, aperta 0)
+const AxisCal CAL_X     = { 60.0f, 85.0f, 110.0f };
+const AxisCal CAL_Y     = { 40.0f, 70.0f, 100.0f };
+const LidCal  CAL_LID_L = { 75.0f, 170.0f };
+const LidCal  CAL_LID_R = { 100.0f, 0.0f };
 #endif
 
 // ---------------------------------------------------------------------

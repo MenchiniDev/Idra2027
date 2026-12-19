@@ -51,7 +51,7 @@ const uint8_t PIN_SDA = 21, PIN_SCL = 22;   // ESP32 DevKit
 #else
 const uint8_t PIN_SDA = 4, PIN_SCL = 5;     // NodeMCU / D1 mini: D2, D1
 #endif
-const uint8_t  PCA_ADDR = 0x40;
+uint8_t PCA_ADDR = 0x40;                   // cercata da 0x40 a 0x4F (ponticelli A0-A3 sulla scheda)
 const float    PCA_OSC_HZ = 25000000.0f;    // come EyeD85_mandibola
 const uint16_t ATTACH_STEP_MS = 250;        // avvio un servo alla volta
 const uint16_t UPDATE_MS = 10;
@@ -76,9 +76,15 @@ struct Joint {
 // Valori di partenza = taratura salvata in EyeD85_mandibola/config.h della
 // testa su cui si carica: TESTA 1 o 2 (EyeD85_mandibola), 3 = occhio singolo
 // (EyeD85_singolo, NodeMCU su COM8; sul canale 11 non c'e' nessun servo)
-#define TESTA 3
+#define TESTA 2
 Joint J[] = {
-#if TESTA == 3
+#if TESTA == 4
+  // occhio singolo con ESP32 (EyeD85_singolo, ritarata il 02/12/2026)
+  { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, {  40,  75, 110 }, 75,  0, 0, -1 },
+  { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, { 135, 157.5, 180 }, 157.5, 0, 0, -1 },
+  { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, { 100, 100, 170 }, 170, 0, 0, -1 },
+  { "palpebre destra",   'd', 11, LID,  544, 2400, 180, { 100, 100, 170 }, 170, 0, 0, -1 },
+#elif TESTA == 3
   { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, {  60,  95, 130 }, 95,  0, 0, -1 },
   { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, {   0,  20,  40 }, 20,  0, 0, -1 },
   { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, { 105, 105, 180 }, 180, 0, 0, -1 },
@@ -89,10 +95,10 @@ Joint J[] = {
   { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, {  60,  60, 110 }, 110, 0, 0, -1 },
   { "palpebre destra",   'd', 11, LID,  544, 2400, 180, {  80,  80,  20 }, 20,  0, 0, -1 },
 #else
-  { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, { 40, 80, 120 }, 80,  0, 0, -1 },
-  { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, { 10, 45,  80 }, 45,  0, 0, -1 },
-  { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, { 90, 90, 170 }, 170, 0, 0, -1 },
-  { "palpebre destra",   'd', 11, LID,  544, 2400, 180, { 80, 80,  10 }, 10,  0, 0, -1 },
+  { "X (sx/dx)",         'x', 4,  AXIS, 544, 2400, 180, {  60,  85, 110 }, 85,  0, 0, -1 },
+  { "Y (su/giu')",       'y', 6,  AXIS, 544, 2400, 180, {  40,  70, 100 }, 70,  0, 0, -1 },
+  { "palpebre sinistra", 's', 10, LID,  544, 2400, 180, { 110, 110, 170 }, 170, 0, 0, -1 },
+  { "palpebre destra",   'd', 11, LID,  544, 2400, 180, {  50,  50,   0 }, 0,   0, 0, -1 },
 #endif
   { "mandibola",         'j', 0,  JAW,  500, 2500, 180, { 10, 35,  60 }, 10,  0, 0, -1 },
 };
@@ -122,8 +128,12 @@ void pcaWrite8(uint8_t reg, uint8_t v) {
 bool pcaBegin() {
   Wire.begin(PIN_SDA, PIN_SCL);
   Wire.setClock(100000);
-  Wire.beginTransmission(PCA_ADDR);
-  if (Wire.endTransmission() != 0) return false;
+  bool found = false;
+  for (uint8_t a = 0x40; a <= 0x4F && !found; a++) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) { PCA_ADDR = a; found = true; }
+  }
+  if (!found) return false;
   uint8_t pre = (uint8_t)(PCA_OSC_HZ / (4096.0f * 50.0f) + 0.5f) - 1;
   pcaHz = PCA_OSC_HZ / (4096.0f * (pre + 1));
   pcaWrite8(0x00, 0x10);                     // MODE1: sleep (per cambiare prescaler)

@@ -66,11 +66,12 @@ const float   US_0 = 544.0f, US_180 = 2400.0f;                    // gradi -> mi
 //  4 = seconda testa a occhio singolo, ESP32: ritarata il 02/12/2026 dopo il
 //      cambio di step-down ed ESP32 (taratura_guidata.ps1 su COM9; range scelti
 //      restando sotto i 100 mA; palpebra aperta a 170, a 180 spingeva troppo)
-#define TESTA 4
+#define TESTA 3
 struct AxisCal { float neg, mid, pos; };   // gradi a -1, 0, +1
 struct LidCal  { float closed, open; };     // gradi a 0 e 1
 #if TESTA == 3
-const AxisCal CAL_X     = { 60.0f, 95.0f, 130.0f };
+// 13/12/2026: X ritarata con taratura_guidata.ps1 (prima 60-95-130)
+const AxisCal CAL_X     = { 65.0f, 92.5f, 120.0f };
 const AxisCal CAL_Y     = { 0.0f, 20.0f, 40.0f };
 const LidCal  CAL_LID_L = { 105.0f, 180.0f };
 const LidCal  CAL_LID_R = { 105.0f, 180.0f };   // canale 11: nessun servo su questa testa
